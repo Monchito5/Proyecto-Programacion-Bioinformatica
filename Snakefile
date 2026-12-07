@@ -52,3 +52,4 @@ rule all:
         "results/matching/phenotypes.plink.tsv",
         "results/matching/covariates.plink.tsv",
         "results/matching/sample_matching_report.tsv",
+        "results/gwas/{config[gwas][phenotype_column]}.glm.linear",

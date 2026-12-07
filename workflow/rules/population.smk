@@ -80,3 +80,23 @@ rule match_samples:
     shell:
         "python scripts/match_samples.py {input.mapping} {input.genotypes} {input.phenotypes} {input.pcs} "
         "{params.phenotype_column} {output.matched} {output.excluded} {output.phenotypes_plink} {output.covariates_plink} {output.report} > {log} 2>&1"
+
+rule gwas:
+    input:
+        bed="results/population/1011GWASMatrix.qc.bed",
+        bim="results/population/1011GWASMatrix.qc.bim",
+        fam="results/population/1011GWASMatrix.qc.fam",
+        pheno="results/matching/phenotypes.plink.tsv",
+        covar="results/matching/covariates.plink.tsv",
+    output:
+        glm="results/gwas/{config[gwas][phenotype_column]}.glm.linear",
+    log:
+        "logs/gwas/gwas.log"
+    threads: 4
+    conda:
+        "../../environments/plink.yaml"
+    params:
+        pca_covariates="{config[population][pca_covariates_gwas]}",
+    shell:
+        "python scripts/run_gwas.py results/population/1011GWASMatrix.qc {input.pheno} {input.covar} results/gwas/{config[gwas][phenotype_column]} "
+        "--pca-covariates {params.pca_covariates} > {log} 2>&1"
