@@ -11,11 +11,7 @@ rule alignment:
     threads: 4
     conda:
         "../../environments/alignment.yaml"
-    params:
-        sample_id="{wildcards.sample}",
-        run_accession="REPLACE_WITH_REAL_RUN_ACCESSION",
-        platform="{config[samples][platform] if 'platform' in config[samples] else 'ILLUMINA'}",
     shell:
         "python scripts/run_alignment.py {input.reference} {input.r1} {input.r2} "
-        "{params.sample_id} {params.run_accession} {params.platform} {output.bam} "
+        "{wildcards.sample} {wildcards.sample} ILLUMINA {output.bam} "
         "--threads {threads} > {log} 2>&1"
