@@ -14,10 +14,10 @@ rule prepare_reference:
     conda:
         "../../environments/workflow.yaml"
     params:
-        fasta_url="REPLACE_WITH_REAL_FASTA_URL",
-        gff3_url="REPLACE_WITH_REAL_GFF3_URL",
-        expected_md5_fasta="REPLACE_WITH_REAL_MD5_FASTA",
-        expected_md5_gff3="REPLACE_WITH_REAL_MD5_GFF3",
+        fasta_url="https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz",
+        gff3_url="https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.gff.gz",
+        expected_md5_fasta="88c38b957b721dfc50e6c4df03b6242e",
+        expected_md5_gff3="1fddbd976c4ce61e8a36a3908d46c25d",
     shell:
         "python scripts/download_reference.py {params.fasta_url} {params.gff3_url} "
         "data/reference --expected-md5-fasta {params.expected_md5_fasta} "

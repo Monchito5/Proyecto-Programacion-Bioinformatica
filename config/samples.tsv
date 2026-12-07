@@ -1,1 +1,2 @@
 sample_id	run_accession	fastq_1	fastq_2	library_layout	platform	ploidy	is_euploid
+YEAST_001	ERR1308578	data/raw/fastq/YEAST_001_R1.fastq.gz	data/raw/fastq/YEAST_001_R2.fastq.gz	PAIRED	ILLUMINA	2	true

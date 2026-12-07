@@ -93,11 +93,17 @@ def download_file(url: str, dest: Path, expected_md5: str) -> None:
 
 def process_sample(sample_id: str, accession: str, outdir: Path) -> dict:
     """Descarga y verifica los FASTQ de una muestra; devuelve metadatos."""
-    meta = ena_metadata(accession)
     files: dict[str, str] = {}
-    for idx, (url, md5) in enumerate(zip(meta["urls"], meta["md5"]), start=1):
+    for idx in (1, 2):
         suffix = "_R1.fastq.gz" if idx == 1 else "_R2.fastq.gz"
         dest = outdir / f"{sample_id}{suffix}"
+        if dest.is_file() and _gzip_ok(dest):
+            print(f"OK: {sample_id} {suffix} ya existe y es gzip valido; se omite descarga")
+            files[f"fastq_{idx}"] = str(dest)
+            continue
+        meta = ena_metadata(accession)
+        url = meta["urls"][idx - 1]
+        md5 = meta["md5"][idx - 1]
         download_file(url, dest, md5)
         files[f"fastq_{idx}"] = str(dest)
         files[f"md5_{idx}"] = md5
