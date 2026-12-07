@@ -13,7 +13,10 @@ def read_group_for(sample):
             r"\tSM:" + sample + r"\tPL:" + row["platform"])
 
 include: "workflow/rules/samples.smk"
+include: "workflow/rules/fastq.smk"
 
 rule all:
     input:
-        "results/samples/manifest.validado"
+        "results/samples/manifest.validado",
+        expand("data/raw/fastq/{sample}_R1.fastq.gz", sample=SAMPLES),
+        expand("data/raw/fastq/{sample}_R2.fastq.gz", sample=SAMPLES),
