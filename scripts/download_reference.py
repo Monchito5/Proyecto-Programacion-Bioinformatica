@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -38,9 +39,11 @@ def _md5_of_file(path: Path) -> str:
 
 
 def download_file(url: str, dest: Path, expected_md5: str | None = None) -> None:
-    """Descarga url a dest y opcionalmente verifica MD5."""
+    """Descarga url a dest y opcionalmente verifica MD5. Si la URL termina en .gz, descomprime."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_suffix(dest.suffix + ".part")
+    is_gzip = url.endswith(".gz")
+    tmp_gz = dest.with_suffix(dest.suffix + ".part.gz")
+    tmp = tmp_gz if is_gzip else dest.with_suffix(dest.suffix + ".part")
     try:
         with urllib.request.urlopen(url, timeout=120) as resp, open(tmp, "wb") as fh:
             while True:
@@ -53,7 +56,11 @@ def download_file(url: str, dest: Path, expected_md5: str | None = None) -> None
                 f"MD5 no coincide para {dest}: esperado {expected_md5}, "
                 f"obtenido {_md5_of_file(tmp)}"
             )
-        tmp.replace(dest)
+        if is_gzip:
+            with gzip.open(tmp, "rb") as f_in, open(dest, "wb") as f_out:
+                shutil.copyfileobj(f_in, f_out)
+        else:
+            tmp.replace(dest)
     except BaseException:
         if tmp.exists():
             tmp.unlink()

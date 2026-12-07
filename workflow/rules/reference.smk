@@ -12,7 +12,7 @@ rule prepare_reference:
         "logs/prepare_reference/prepare_reference.log"
     threads: 4
     conda:
-        "../../environments/workflow.yaml"
+        "../../environments/alignment.yaml"
     params:
         fasta_url="https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz",
         gff3_url="https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.gff.gz",
