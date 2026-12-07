@@ -1,6 +1,6 @@
 rule bam_processing:
     input:
-        bam="results/alignment/{sample}.bam"
+        bam="results/alignment/{sample}.aligned.bam"
     output:
         bam="results/alignment/{sample}.sorted.bam",
         bai="results/alignment/{sample}.sorted.bam.bai",

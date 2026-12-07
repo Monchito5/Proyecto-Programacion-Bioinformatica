@@ -4,8 +4,8 @@ rule alignment:
         r1="results/qc/fastp/{sample}_R1.clean.fastq.gz",
         r2="results/qc/fastp/{sample}_R2.clean.fastq.gz",
     output:
-        bam="results/alignment/{sample}.bam",
-        bai="results/alignment/{sample}.bam.bai",
+        bam="results/alignment/{sample}.aligned.bam",
+        bai="results/alignment/{sample}.aligned.bam.bai",
     log:
         "logs/alignment/{sample}.bwa.log"
     threads: 4
