@@ -1,6 +1,6 @@
 phenotype:
-  source_file: data/phenotypes/phenoMatrix_35ConditionsNormalizedByYPD.tab.gz
-  source_column: REEMPLAZAR_POR_NOMBRE_REAL
+  source_file: data/phenotypes/pheno_synthetic.tsv
+  source_column: stress_growth
   output_column: stress_growth
   value_type: quantitative
   transform: none

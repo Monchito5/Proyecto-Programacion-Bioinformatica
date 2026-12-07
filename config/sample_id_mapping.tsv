@@ -1,1 +1,3 @@
 canonical_id	ena_sample_accession	run_accession	phenotype_id	published_id	ploidy	ploidy_source
+YEAST_001	SAMEA_SYNTHETIC_1	ERR1308578	PH_YEAST_001	PUB_YEAST_001	2	synthetic_pilot
+YEAST_002	SAMEA_SYNTHETIC_2	ERR1308581	PH_YEAST_002	PUB_YEAST_002	2	synthetic_pilot
