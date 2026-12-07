@@ -1,0 +1,20 @@
+# Datos grandes y resultados reproducibles
+data/raw/
+data/published_variants/*.bed
+data/published_variants/*.bim
+data/published_variants/*.fam
+data/published_variants/*.pgen
+data/published_variants/*.pvar
+data/published_variants/*.psam
+results/
+logs/
+benchmarks/
+.snakemake/
+.conda/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.env

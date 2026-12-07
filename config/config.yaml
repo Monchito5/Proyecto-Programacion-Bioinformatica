@@ -1,0 +1,40 @@
+project:
+  name: fastq-to-gwas
+  reference_assembly: GCF_000146045.2
+  n_nuclear_chromosomes: 16
+
+samples:
+  manifest: config/samples.tsv
+  mapping: config/sample_id_mapping.tsv
+  pilot_n: 2
+  target_n: 10
+
+reference:
+  fasta: data/reference/s288c.fa
+  gff3: data/reference/s288c.gff3
+
+fastp:
+  qualified_quality_phred: 20
+  length_required: 50
+  detect_adapter_for_pe: true
+
+variants:
+  min_mapq: 20
+  min_baseq: 20
+  min_dp: 5
+  min_gq: 20
+  min_qual: 30
+  max_missing: 0.10
+
+population:
+  plink_prefix: data/published_variants/1011GWASMatrix
+  min_maf: 0.05
+  max_sample_missing: 0.10
+  max_variant_missing: 0.10
+  pca_components: 10
+  pca_covariates_gwas: 3
+
+gwas:
+  phenotype_column: stress_growth
+  alpha: 0.05
+  method: plink2_glm_linear_with_pcs

@@ -1,0 +1,19 @@
+configfile: "config/config.yaml"
+
+import pandas as pd
+
+sample_table = pd.read_csv(
+    config["samples"]["manifest"], sep="\t", dtype=str
+)
+SAMPLES = sample_table["sample_id"].tolist() if not sample_table.empty else []
+
+def read_group_for(sample):
+    row = sample_table.set_index("sample_id").loc[sample]
+    return (r"@RG\tID:" + row["run_accession"] +
+            r"\tSM:" + sample + r"\tPL:" + row["platform"])
+
+include: "workflow/rules/samples.smk"
+
+rule all:
+    input:
+        "results/samples/manifest.validado"
