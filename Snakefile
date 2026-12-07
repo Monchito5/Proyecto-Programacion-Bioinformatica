@@ -21,6 +21,7 @@ include: "workflow/rules/bam_processing.smk"
 include: "workflow/rules/variants.smk"
 include: "workflow/rules/filter_variants.smk"
 include: "workflow/rules/annotate_variants.smk"
+include: "workflow/rules/population.smk"
 
 rule all:
     input:
@@ -38,3 +39,6 @@ rule all:
         "results/variants/filtering_statistics.tsv",
         "results/annotation/variants.annotated.vcf.gz",
         "results/annotation/variant_annotations.tsv",
+        "data/published_variants/1011GWASMatrix.bed",
+        "data/published_variants/1011GWASMatrix.bim",
+        "data/published_variants/1011GWASMatrix.fam",
