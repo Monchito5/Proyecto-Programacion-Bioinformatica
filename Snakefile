@@ -20,6 +20,7 @@ include: "workflow/rules/alignment.smk"
 include: "workflow/rules/bam_processing.smk"
 include: "workflow/rules/variants.smk"
 include: "workflow/rules/filter_variants.smk"
+include: "workflow/rules/annotate_variants.smk"
 
 rule all:
     input:
@@ -35,3 +36,5 @@ rule all:
         "results/variants/variants.raw.vcf.gz",
         "results/variants/variants.filtered.vcf.gz",
         "results/variants/filtering_statistics.tsv",
+        "results/annotation/variants.annotated.vcf.gz",
+        "results/annotation/variant_annotations.tsv",
