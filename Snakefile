@@ -14,9 +14,11 @@ def read_group_for(sample):
 
 include: "workflow/rules/samples.smk"
 include: "workflow/rules/fastq.smk"
+include: "workflow/rules/reference.smk"
 
 rule all:
     input:
         "results/samples/manifest.validado",
         expand("data/raw/fastq/{sample}_R1.fastq.gz", sample=SAMPLES),
         expand("data/raw/fastq/{sample}_R2.fastq.gz", sample=SAMPLES),
+        "data/reference/s288c.fa.fai",
