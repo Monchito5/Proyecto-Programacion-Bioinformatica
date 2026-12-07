@@ -19,6 +19,7 @@ include: "workflow/rules/read_qc.smk"
 include: "workflow/rules/alignment.smk"
 include: "workflow/rules/bam_processing.smk"
 include: "workflow/rules/variants.smk"
+include: "workflow/rules/filter_variants.smk"
 
 rule all:
     input:
@@ -32,3 +33,5 @@ rule all:
         expand("results/alignment/{sample}.flagstat.txt", sample=SAMPLES),
         expand("results/alignment/{sample}.coverage.tsv", sample=SAMPLES),
         "results/variants/variants.raw.vcf.gz",
+        "results/variants/variants.filtered.vcf.gz",
+        "results/variants/filtering_statistics.tsv",
