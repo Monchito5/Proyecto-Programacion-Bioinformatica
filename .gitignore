@@ -1,5 +1,7 @@
-# Datos grandes y resultados reproducibles
+# Datos grandes y resultados reproducibles (no versionar)
 data/raw/
+data/reference/
+data/metadata/
 data/published_variants/*.bed
 data/published_variants/*.bim
 data/published_variants/*.fam
@@ -18,3 +20,17 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .env
+
+# Archivos bioinformáticos grandes sueltos
+*.bam
+*.bam.bai
+*.sam
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.bcf
+*.bcf.csi
+*.fai
+*.gzi
+*.tar.gz
+*.zip
