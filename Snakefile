@@ -17,6 +17,7 @@ include: "workflow/rules/fastq.smk"
 include: "workflow/rules/reference.smk"
 include: "workflow/rules/read_qc.smk"
 include: "workflow/rules/alignment.smk"
+include: "workflow/rules/bam_processing.smk"
 
 rule all:
     input:
@@ -26,4 +27,6 @@ rule all:
         "data/reference/s288c.fa.fai",
         expand("results/qc/fastp/{sample}.fastp.html", sample=SAMPLES),
         expand("results/qc/fastp/{sample}.fastp.json", sample=SAMPLES),
-        expand("results/alignment/{sample}.bam.bai", sample=SAMPLES),
+        expand("results/alignment/{sample}.sorted.bam.bai", sample=SAMPLES),
+        expand("results/alignment/{sample}.flagstat.txt", sample=SAMPLES),
+        expand("results/alignment/{sample}.coverage.tsv", sample=SAMPLES),

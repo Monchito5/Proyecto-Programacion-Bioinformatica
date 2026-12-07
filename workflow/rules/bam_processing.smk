@@ -1,0 +1,15 @@
+rule bam_processing:
+    input:
+        bam="results/alignment/{sample}.bam"
+    output:
+        bam="results/alignment/{sample}.sorted.bam",
+        bai="results/alignment/{sample}.sorted.bam.bai",
+        flagstat="results/alignment/{sample}.flagstat.txt",
+        coverage="results/alignment/{sample}.coverage.tsv",
+    log:
+        "logs/bam_processing/{sample}.bam.log"
+    threads: 4
+    conda:
+        "../../environments/alignment.yaml"
+    shell:
+        "python scripts/run_bam_processing.py {input.bam} {wildcards.sample} {output.bam} {output.bai} {output.flagstat} {output.coverage} > {log} 2>&1"

@@ -42,8 +42,12 @@ def test_run_bwa_mem_missing_tool(tmp_path):
     r2.write_bytes(b"@read\nACGT\n+\nIIII\n")
     out_bam = tmp_path / "out" / "sample.bam"
 
+    def fake_run(cmd, capture_output=True, text=True):
+        raise FileNotFoundError("bwa")
+
     code = run_bwa_mem(
-        tmp_path / "ref.fa", r1, r2, "YEAST_001", "ERR001", "ILLUMINA", out_bam
+        tmp_path / "ref.fa", r1, r2, "YEAST_001", "ERR001", "ILLUMINA", out_bam,
+        run_fn=fake_run,
     )
     assert code == 127
 
