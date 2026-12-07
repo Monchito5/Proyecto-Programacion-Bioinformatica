@@ -45,3 +45,5 @@ rule all:
         "results/population/1011GWASMatrix.qc.bed",
         "results/population/1011GWASMatrix.qc.bim",
         "results/population/1011GWASMatrix.qc.fam",
+        "results/population/1011GWASMatrix.qc.pca.eigenvec",
+        "results/population/1011GWASMatrix.qc.pca.eigenval",
