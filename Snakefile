@@ -22,6 +22,7 @@ include: "workflow/rules/variants.smk"
 include: "workflow/rules/filter_variants.smk"
 include: "workflow/rules/annotate_variants.smk"
 include: "workflow/rules/population.smk"
+include: "workflow/rules/report.smk"
 
 rule all:
     input:
@@ -53,3 +54,4 @@ rule all:
         "results/matching/covariates.plink.tsv",
         "results/matching/sample_matching_report.tsv",
         "results/gwas/{config[gwas][phenotype_column]}.glm.linear",
+        "results/report/final_summary.md",
