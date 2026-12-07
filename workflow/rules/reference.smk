@@ -3,7 +3,11 @@ rule prepare_reference:
         fasta="data/reference/s288c.fa",
         gff3="data/reference/s288c.gff3",
         fai="data/reference/s288c.fa.fai",
-        bwa_prefix="data/reference/s288c.fa",
+        bwt="data/reference/s288c.fa.bwt",
+        amb="data/reference/s288c.fa.amb",
+        ann="data/reference/s288c.fa.ann",
+        pac="data/reference/s288c.fa.pac",
+        sa="data/reference/s288c.fa.sa",
     log:
         "logs/prepare_reference/prepare_reference.log"
     threads: 4
