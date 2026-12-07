@@ -101,3 +101,18 @@ python -m pytest -q tests/unit/test_manifest.py
 - No ejecutar comandos bioinformáticos manualmente y automatizar solo al final; cada etapa se incorpora al pipeline conforme se desarrolla.
 - No subir datos brutos grandes ni resultados regenerables a Git.
 - No ejecutar scripts remotos sin revisión; no almacenar credenciales en config ni Git.
+
+## Control de módulo y cadena de seguimiento
+Antes de iniciar el módulo N+1, auditar el módulo N actual:
+
+1. Objetivo del módulo completado (archivos de salida del DAG presentes y no vacíos).
+2. Requerimientos funcionales RF aplicables al módulo verificados (criterios de aceptación en `10_estandares_ingenieria_requisitos_y_pruebas.md`).
+3. Requerimientos no funcionales RNF aplicables verificados (reproducibilidad, portabilidad, trazabilidad, robustez, integridad).
+4. Puerta de calidad QG correspondiente aprobada antes de avanzar.
+5. Pruebas unitarias/integración del módulo pasando (`pytest -q tests/unit`).
+6. `snakemake --lint` y `snakemake --dry-run --cores 4` pasan.
+
+Cadena de seguimiento para el módulo siguiente:
+- Registrar en el commit de cierre del módulo N: módulo, regla Snakemake, archivos de salida, versión de herramientas, requisitos cubiertos.
+- Al iniciar el módulo N+1, leer el último commit y AGENTS.md para recuperar: muestras validadas, rutas de entrada/salida, parámetros de config y puertas QG abiertas.
+- No perder el hilo: el manifiesto y mapping de `config/` son la fuente autorizada de IDs entre módulos.
