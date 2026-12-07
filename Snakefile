@@ -4,13 +4,13 @@ import pandas as pd
 
 sample_table = pd.read_csv(
     config["samples"]["manifest"], sep="\t", dtype=str
-)
-SAMPLES = sample_table["sample_id"].tolist() if not sample_table.empty else []
+).set_index("sample_id", verify_integrity=True)
+SAMPLES = sample_table.index.tolist() if not sample_table.empty else []
 
-def read_group_for(sample):
-    row = sample_table.set_index("sample_id").loc[sample]
-    return (r"@RG\tID:" + row["run_accession"] +
-            r"\tSM:" + sample + r"\tPL:" + row["platform"])
+read_group_for = lambda sample: (
+    f"@RG\\tID:{sample_table.loc[sample, 'run_accession']}\\t"
+    f"SM:{sample}\\tPL:{sample_table.loc[sample, 'platform']}"
+)
 
 include: "workflow/rules/samples.smk"
 include: "workflow/rules/fastq.smk"
