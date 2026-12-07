@@ -42,3 +42,6 @@ rule all:
         "data/published_variants/1011GWASMatrix.bed",
         "data/published_variants/1011GWASMatrix.bim",
         "data/published_variants/1011GWASMatrix.fam",
+        "results/population/1011GWASMatrix.qc.bed",
+        "results/population/1011GWASMatrix.qc.bim",
+        "results/population/1011GWASMatrix.qc.fam",
