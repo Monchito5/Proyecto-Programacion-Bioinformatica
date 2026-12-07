@@ -47,3 +47,8 @@ rule all:
         "results/population/1011GWASMatrix.qc.fam",
         "results/population/1011GWASMatrix.qc.pca.eigenvec",
         "results/population/1011GWASMatrix.qc.pca.eigenval",
+        "results/matching/matched_samples.tsv",
+        "results/matching/excluded_samples.tsv",
+        "results/matching/phenotypes.plink.tsv",
+        "results/matching/covariates.plink.tsv",
+        "results/matching/sample_matching_report.tsv",

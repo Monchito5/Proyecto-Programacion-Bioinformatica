@@ -57,3 +57,26 @@ rule pca:
     shell:
         "python scripts/run_pca.py results/population/1011GWASMatrix.qc results/population/1011GWASMatrix.qc.pca "
         "--pca-components {params.pca_components} --ld-window {params.ld_window} --ld-step {params.ld_step} --ld-r2 {params.ld_r2} > {log} 2>&1"
+
+rule match_samples:
+    input:
+        mapping="config/sample_id_mapping.tsv",
+        genotypes="results/population/1011GWASMatrix.qc.fam",
+        phenotypes="data/phenotypes/phenoMatrix_35ConditionsNormalizedByYPD.tab.gz",
+        pcs="results/population/1011GWASMatrix.qc.pca.eigenvec",
+    output:
+        matched="results/matching/matched_samples.tsv",
+        excluded="results/matching/excluded_samples.tsv",
+        phenotypes_plink="results/matching/phenotypes.plink.tsv",
+        covariates_plink="results/matching/covariates.plink.tsv",
+        report="results/matching/sample_matching_report.tsv",
+    log:
+        "logs/matching/match_samples.log"
+    threads: 1
+    conda:
+        "../../environments/workflow.yaml"
+    params:
+        phenotype_column="{config[gwas][phenotype_column]}",
+    shell:
+        "python scripts/match_samples.py {input.mapping} {input.genotypes} {input.phenotypes} {input.pcs} "
+        "{params.phenotype_column} {output.matched} {output.excluded} {output.phenotypes_plink} {output.covariates_plink} {output.report} > {log} 2>&1"
