@@ -91,14 +91,14 @@ python -m pytest -q tests/unit tests/integration
 - Para GWAS SNP-only, separar CNV de SNPs antes de PCA/GWAS.
 - Ausencia de variantes significativas no implica fallo del pipeline.
 
-## Archivos de referencia del proyecto
-- `01_workflow_arquitectura_y_arranque.md` — arquitectura, módulos, config, Snakefile, pruebas.
-- `proyecto_general.md` — objetivo general, cronograma, entregables, criterios de evaluación.
-- `02` a `09_*.md` — guías por etapa (datos, fastp, BWA, variantes, integración, PCA, GWAS, visualización).
-- `10_estandares_ingenieria_requisitos_y_pruebas.md` — estándares, requisitos RF/RNF, QA, estrategia de pruebas.
-- `reglas_codigo.md` — convenciones de código (nota: origen Equipo GRIS/ESP32, adaptar a Python bioinformático).
-- `reglas_github.md` — convenciones de Git, ramas, commits, PR, CI.
-- `Initialize-Project.ps1` — scaffolding PowerShell (solo estructura, no ejecuta bioinformática).
+## Archivos de referencia del proyecto (solo locales en `_local_reference/`, excluidos de Git)
+- `_local_reference/01_workflow_arquitectura_y_arranque.md` — arquitectura, módulos, config, Snakefile, pruebas.
+- `_local_reference/proyecto_general.md` — objetivo general, cronograma, entregables, criterios de evaluación.
+- `_local_reference/02` a `_local_reference/09_*.md` — guías por etapa (datos, fastp, BWA, variantes, integración, PCA, GWAS, visualización).
+- `_local_reference/10_estandares_ingenieria_requisitos_y_pruebas.md` — estándares, requisitos RF/RNF, QA, estrategia de pruebas.
+- `_local_reference/reglas_codigo.md` — convenciones de código (nota: origen Equipo GRIS/ESP32, adaptar a Python bioinformático).
+- `_local_reference/reglas_github.md` — convenciones de Git, ramas, commits, PR, CI.
+- `_local_reference/Initialize-Project.ps1` — scaffolding PowerShell (solo estructura, no ejecuta bioinformática).
 
 ## Qué no hacer
 - No mezclar reglas de Snakemake y procesos Nextflow en una misma ejecución.

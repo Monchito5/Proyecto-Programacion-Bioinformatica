@@ -77,6 +77,8 @@ rule simulate_fastq:
 
 
 rule simulate_population:
+    input:
+        manifest=MANIFEST,
     output:
         bed=f"{GENO_PREFIX}.bed",
         bim=f"{GENO_PREFIX}.bim",
@@ -108,7 +110,7 @@ rule simulate_population:
         "python -m scripts.simulate_population "
         "--out-prefix {params.out_prefix} --out-pheno {output.pheno} "
         "--out-mapping {output.mapping} --out-truth {output.truth} "
-        "--phenotype-column {params.phenotype_column} "
+        "--phenotype-column {params.phenotype_column} --manifest {input.manifest} "
         "--n-samples {params.n_samples} --n-variants {params.n_variants} "
         "--n-chromosomes {params.n_chromosomes} "
         "--n-subpopulations {params.n_subpopulations} --fst {params.fst} "
