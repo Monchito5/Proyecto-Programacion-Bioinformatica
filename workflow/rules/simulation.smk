@@ -139,6 +139,8 @@ rule build_snpeff_db_simulation:
         data_dir=lambda wc, output: str(Path(output.db).parent.parent),
     shell:
         "cp {input.fasta} {output.seq} && cp {input.gff3} {output.gff} && "
-        "printf '%s\\n' 'data.dir = ./data/' '{params.genome}.genome : SyntheticYeast' > {output.config} && "
+        "base_cfg=\"$(dirname \"$(realpath \"$(which snpEff)\")\")/snpEff.config\" && "
+        "grep -E '^(data\\.dir|lof\\.|codon\\.)' \"$base_cfg\" > {output.config} && "
+        "printf '%s\\n' '{params.genome}.genome : SyntheticYeast' >> {output.config} && "
         "snpEff -Xmx512m build -gff3 -noCheckCds -noCheckProtein "
         "-c {output.config} -dataDir \"$(realpath {params.data_dir})\" -v {params.genome} > {log} 2>&1"
