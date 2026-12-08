@@ -18,9 +18,9 @@ Test runner: python -m pytest -q tests/unit (in WSL conda env yeast-workflow)
 - [x] **T0** | S1, S3 | route: inline | Bootstrap branch, Engram CLI, skill registry, `.gitattributes`, ODD doc | 404c527
 - [x] **T1** | S4 | route: inline | Set up WSL2 Miniforge, `environments/workflow.yaml`, and `docs/software_versions.txt` | done (yeast-workflow conda env created)
 - [x] **T2** | S2 | route: inline | Read all docs/code, run baseline checks, write `docs/audit/module_audit.md` | 647b867 (baseline lint=1, dry-run=1, pytest=52 passed)
-- [x] **T3** | S2, S4 | route: inline | Fix packaging, conda envs, config-driven params, and mode skeleton | done (66 unit tests passed)
-- [ ] **T4** | S4 | route: inline | Implement `scripts/simulate_reference.py` and unit tests (RED->GREEN) | in_progress
-- [ ] **T5** | S4 | route: inline | Implement `scripts/simulate_fastq.py` and unit tests (RED->GREEN) | pending
+- [x] **T3** | S2, S4 | route: inline | Fix packaging, conda envs, config-driven params, and mode skeleton | 4dc3d19 (66 unit tests passed)
+- [x] **T4** | S4 | route: inline | Implement `scripts/simulate_reference.py` and unit tests (RED->GREEN) | done (69 unit tests passed)
+- [ ] **T5** | S4 | route: inline | Implement `scripts/simulate_fastq.py` and unit tests (RED->GREEN) | in_progress
 - [ ] **T6** | S4 | route: inline | Implement `scripts/simulate_population.py` and unit tests (RED->GREEN) | pending
 - [ ] **T7** | S4 | route: inline | Add `workflow/rules/simulation.smk` and wire simulation/real mode into DAG | pending
 - [ ] **T8** | S2, S4 | route: inline | Fix Branch A (M4-9), Branch B (M10-14), and Module 15 reporting (RED->GREEN) | pending
