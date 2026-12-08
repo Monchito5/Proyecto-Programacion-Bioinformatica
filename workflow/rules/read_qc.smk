@@ -21,4 +21,4 @@ rule read_qc:
         "{output.html} {output.json} "
         "--qualified-quality-phred {params.qualified_quality_phred} "
         "--length-required {params.length_required} "
-        "{params.adapter_flag} > {log} 2>&1"
+        "--threads {threads} {params.adapter_flag} > {log} 2>&1"

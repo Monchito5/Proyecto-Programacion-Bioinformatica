@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normaliza y filtra variantes: SNPs bialélicos, QUAL/DP/GQ y missingness."""
+"""Normalize variants, mark low-quality GTs as missing, and filter biallelic SNPs."""
 
 from __future__ import annotations
 
@@ -10,11 +10,12 @@ from pathlib import Path
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build CLI argument parser."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input_vcf", help="VCF crudo de entrada (.vcf.gz)")
-    parser.add_argument("reference", help="FASTA de referencia para normalización")
-    parser.add_argument("out_vcf", help="VCF filtrado de salida (.vcf.gz)")
-    parser.add_argument("out_stats", help="Tabla de estadísticas de filtrado")
+    parser.add_argument("input_vcf", help="Input raw VCF (.vcf.gz)")
+    parser.add_argument("reference", help="Reference FASTA for normalization")
+    parser.add_argument("out_vcf", help="Output filtered VCF (.vcf.gz)")
+    parser.add_argument("out_stats", help="Output filtering statistics TSV")
     parser.add_argument("--min-qual", type=int, default=30)
     parser.add_argument("--min-dp", type=int, default=5)
     parser.add_argument("--min-gq", type=int, default=20)
@@ -22,20 +23,27 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def run_bcftools(cmd: list[str], step: str, run_fn=None) -> int:
-    """Ejecuta un comando de bcftools y retorna su código de salida."""
-    if run_fn is None:
-        run_fn = subprocess.run
+def _run_bcftools(cmd: list[str], step: str, run_fn) -> tuple[int, object]:
+    """Run a bcftools subcommand and return (returncode, result)."""
     try:
         result = run_fn(cmd, capture_output=True, text=True)
     except FileNotFoundError as exc:
-        print(f"ERROR: bcftools no encontrado en PATH ({step}): {exc}", file=sys.stderr)
-        return 127
+        print(f"ERROR: bcftools not found in PATH ({step}): {exc}", file=sys.stderr)
+        return 127, None
     if result.returncode != 0:
-        print(f"ERROR: bcftools {step} falló", file=sys.stderr)
+        print(f"ERROR: bcftools {step} failed", file=sys.stderr)
         print(result.stderr, file=sys.stderr)
-        return result.returncode
-    return 0
+        return result.returncode, result
+    return 0, result
+
+
+def _count_variants(vcf_path: Path, step: str, run_fn) -> tuple[int, int]:
+    """Count non-header variant records in a VCF file."""
+    code, res = _run_bcftools(["bcftools", "view", "-H", str(vcf_path)], step, run_fn)
+    if code != 0 or res is None:
+        return code, 0
+    count = len([ln for ln in res.stdout.splitlines() if ln.strip()])
+    return 0, count
 
 
 def filter_variants(
@@ -49,91 +57,110 @@ def filter_variants(
     max_missing: float = 0.10,
     run_fn=None,
 ) -> int:
-    """Normaliza y filtra variantes y retorna el código de salida."""
+    """Run norm -> site SNP filter -> set-GT missing -> F_MISSING filter -> index."""
     if run_fn is None:
         run_fn = subprocess.run
+
+    if not input_vcf.is_file():
+        print(f"ERROR: input VCF not found: {input_vcf}", file=sys.stderr)
+        return 2
 
     out_vcf.parent.mkdir(parents=True, exist_ok=True)
     out_stats.parent.mkdir(parents=True, exist_ok=True)
 
-    out_norm = out_vcf.with_suffix(".norm.vcf.gz")
-    out_filtered = out_vcf.with_suffix(".filtered.tmp.vcf.gz")
+    stem = out_vcf.with_suffix("")
+    tmp_norm = Path(f"{stem}.norm.tmp.vcf.gz")
+    tmp_site = Path(f"{stem}.site.tmp.vcf.gz")
+    tmp_gt = Path(f"{stem}.gt.tmp.vcf.gz")
 
     try:
-        count_before = run_fn(
-            ["bcftools", "view", "-H", str(input_vcf)],
-            capture_output=True,
-            text=True,
-        )
-    except FileNotFoundError as exc:
-        print(
-            f"ERROR: bcftools no encontrado en PATH (view_header_before): {exc}",
-            file=sys.stderr,
-        )
-        return 127
-    n_before = len([l for l in count_before.stdout.splitlines() if l.strip()])
-
-    steps = [
-        (
-            ["bcftools", "norm", "-f", str(reference), "-m-any", str(input_vcf), "-Oz", "-o", str(out_norm)],
-            "norm",
-        ),
-        (
-            [
-                "bcftools", "view",
-                "-i", f"QUAL>={min_qual} && TYPE='snp' && N_ALLELES=2",
-                str(out_norm),
-                "-Oz", "-o", str(out_filtered),
-            ],
-            "view_qual_snp_biallelic",
-        ),
-        (
-            [
-                "bcftools", "view",
-                "-i", f"MIN(DP)>={min_dp} && MIN(GQ)>={min_gq}",
-                str(out_filtered),
-                "-Oz", "-o", str(out_vcf),
-            ],
-            "view_dp_gq",
-        ),
-    ]
-
-    for cmd, step in steps:
-        code = run_bcftools(cmd, step, run_fn)
+        code, n_before = _count_variants(input_vcf, "count_before", run_fn)
         if code != 0:
             return code
 
-    try:
-        count_after = run_fn(
-            ["bcftools", "view", "-H", str(out_vcf)],
-            capture_output=True,
-            text=True,
+        code, _ = _run_bcftools(
+            ["bcftools", "norm", "-f", str(reference), "-m-any", "-Oz", "-o", str(tmp_norm), str(input_vcf)],
+            "norm",
+            run_fn,
         )
-    except FileNotFoundError as exc:
-        print(
-            f"ERROR: bcftools no encontrado en PATH (view_header_after): {exc}",
-            file=sys.stderr,
+        if code != 0:
+            return code
+        code, n_norm = _count_variants(tmp_norm, "count_norm", run_fn)
+        if code != 0:
+            return code
+
+        code, _ = _run_bcftools(
+            [
+                "bcftools", "view",
+                "-i", f'QUAL>={min_qual} && TYPE="snp" && N_ALLELES=2',
+                "-Oz", "-o", str(tmp_site),
+                str(tmp_norm),
+            ],
+            "view_qual_snp_biallelic",
+            run_fn,
         )
-        return 127
-    n_after = len([l for l in count_after.stdout.splitlines() if l.strip()])
+        if code != 0:
+            return code
+        code, n_site = _count_variants(tmp_site, "count_site", run_fn)
+        if code != 0:
+            return code
 
-    with open(out_stats, "w", encoding="utf-8") as fh:
-        fh.write("metric\tvalue\n")
-        fh.write(f"variants_before\t{n_before}\n")
-        fh.write(f"variants_after\t{n_after}\n")
-        fh.write(f"min_qual\t{min_qual}\n")
-        fh.write(f"min_dp\t{min_dp}\n")
-        fh.write(f"min_gq\t{min_gq}\n")
-        fh.write(f"max_missing\t{max_missing}\n")
+        code, _ = _run_bcftools(
+            [
+                "bcftools", "filter",
+                "--set-GTs", ".",
+                "-e", f"FMT/DP<{min_dp} | FMT/GQ<{min_gq}",
+                "-Oz", "-o", str(tmp_gt),
+                str(tmp_site),
+            ],
+            "filter_set_gt_missing",
+            run_fn,
+        )
+        if code != 0:
+            return code
 
-    for tmp in (out_norm, out_filtered):
-        tmp.unlink(missing_ok=True)
+        code, _ = _run_bcftools(
+            [
+                "bcftools", "view",
+                "-i", f"F_MISSING<={max_missing}",
+                "-Oz", "-o", str(out_vcf),
+                str(tmp_gt),
+            ],
+            "view_missingness",
+            run_fn,
+        )
+        if code != 0:
+            return code
 
-    print(f"OK: filtrado completado: {n_before} -> {n_after} variantes")
+        code, _ = _run_bcftools(["bcftools", "index", "-t", "-f", str(out_vcf)], "index", run_fn)
+        if code != 0:
+            return code
+
+        code, n_after = _count_variants(out_vcf, "count_after", run_fn)
+        if code != 0:
+            return code
+    finally:
+        for tmp in (tmp_norm, tmp_site, tmp_gt):
+            tmp.unlink(missing_ok=True)
+
+    rows = [
+        "metric\tvalue",
+        f"variants_before\t{n_before}",
+        f"variants_normalized\t{n_norm}",
+        f"variants_site_filtered\t{n_site}",
+        f"variants_after\t{n_after}",
+        f"min_qual\t{min_qual}",
+        f"min_dp\t{min_dp}",
+        f"min_gq\t{min_gq}",
+        f"max_missing\t{max_missing}",
+    ]
+    out_stats.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    print(f"OK: variant filtering completed: {n_before} -> {n_after} variants")
     return 0
 
 
 def main() -> int:
+    """CLI entrypoint."""
     args = build_parser().parse_args()
     return filter_variants(
         Path(args.input_vcf),

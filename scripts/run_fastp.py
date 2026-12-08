@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ejecuta fastp para control de calidad y trimming de FASTQ pareados."""
+"""Run fastp quality control and adapter trimming on paired-end FASTQ reads."""
 
 from __future__ import annotations
 
@@ -11,16 +11,18 @@ from pathlib import Path
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build CLI argument parser."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("r1", help="FASTQ R1 de entrada")
-    parser.add_argument("r2", help="FASTQ R2 de entrada")
-    parser.add_argument("out_r1", help="FASTQ R1 limpio de salida")
-    parser.add_argument("out_r2", help="FASTQ R2 limpio de salida")
-    parser.add_argument("out_html", help="Reporte HTML de fastp")
-    parser.add_argument("out_json", help="Reporte JSON de fastp")
+    parser.add_argument("r1", help="Input R1 FASTQ")
+    parser.add_argument("r2", help="Input R2 FASTQ")
+    parser.add_argument("out_r1", help="Output clean R1 FASTQ")
+    parser.add_argument("out_r2", help="Output clean R2 FASTQ")
+    parser.add_argument("out_html", help="Output fastp HTML report")
+    parser.add_argument("out_json", help="Output fastp JSON report")
     parser.add_argument("--qualified-quality-phred", type=int, default=20)
     parser.add_argument("--length-required", type=int, default=50)
     parser.add_argument("--detect-adapter-for-pe", action="store_true")
+    parser.add_argument("--threads", type=int, default=4)
     return parser
 
 
@@ -34,14 +36,19 @@ def run_fastp(
     qualified_quality_phred: int = 20,
     length_required: int = 50,
     detect_adapter_for_pe: bool = False,
+    threads: int = 4,
+    run_fn=None,
 ) -> int:
-    """Ejecuta fastp y retorna el código de salida del comando."""
+    """Execute fastp and validate that its JSON report is parseable."""
+    if run_fn is None:
+        run_fn = subprocess.run
+
     out_r1.parent.mkdir(parents=True, exist_ok=True)
     out_html.parent.mkdir(parents=True, exist_ok=True)
 
     cmd = [
         "fastp",
-        "--thread", "1",
+        "--thread", str(threads),
         "--in1", str(r1),
         "--in2", str(r2),
         "--out1", str(out_r1),
@@ -55,30 +62,31 @@ def run_fastp(
         cmd.append("--detect-adapter-for-pe")
 
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = run_fn(cmd, capture_output=True, text=True)
     except FileNotFoundError as exc:
-        print(f"ERROR: fastp no está instalado o no se encuentra en PATH: {exc}", file=sys.stderr)
+        print(f"ERROR: fastp not found in PATH: {exc}", file=sys.stderr)
         return 127
     if result.returncode != 0:
-        print(f"ERROR: fastp falló para {r1.name}/{r2.name}", file=sys.stderr)
+        print(f"ERROR: fastp failed for {r1.name}/{r2.name}", file=sys.stderr)
         print(result.stderr, file=sys.stderr)
         return result.returncode
 
     if not out_json.is_file():
-        print(f"ERROR: reporte JSON no generado: {out_json}", file=sys.stderr)
+        print(f"ERROR: fastp JSON report not generated: {out_json}", file=sys.stderr)
         return 1
     try:
         with open(out_json, encoding="utf-8") as fh:
             json.load(fh)
     except (json.JSONDecodeError, OSError) as exc:
-        print(f"ERROR: JSON de fastp no válido en {out_json}: {exc}", file=sys.stderr)
+        print(f"ERROR: invalid fastp JSON in {out_json}: {exc}", file=sys.stderr)
         return 1
 
-    print(f"OK: fastp completado para {r1.name}/{r2.name}")
+    print(f"OK: fastp completed for {r1.name}/{r2.name}")
     return 0
 
 
 def main() -> int:
+    """CLI entrypoint."""
     args = build_parser().parse_args()
     return run_fastp(
         Path(args.r1),
@@ -90,6 +98,7 @@ def main() -> int:
         args.qualified_quality_phred,
         args.length_required,
         args.detect_adapter_for_pe,
+        args.threads,
     )
 
 

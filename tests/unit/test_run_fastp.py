@@ -57,9 +57,18 @@ def test_run_fastp_validates_json_output(tmp_path, monkeypatch):
     r1.write_bytes(b"@read\nACGT\n+\nIIII\n")
     r2.write_bytes(b"@read\nACGT\n+\nIIII\n")
 
-    code = run_fastp(r1, r2, tmp_path / "out_R1.fastq.gz", tmp_path / "out_R2.fastq.gz",
-                     tmp_path / "out.html", tmp_path / "out.json")
+    code = run_fastp(
+        r1,
+        r2,
+        tmp_path / "out_R1.fastq.gz",
+        tmp_path / "out_R2.fastq.gz",
+        tmp_path / "out.html",
+        tmp_path / "out.json",
+        threads=4,
+        run_fn=fake_run,
+    )
     assert code == 0
     in1_index = captured["cmd"].index("--in1")
     assert captured["cmd"][in1_index + 1] == str(r1)
+    assert captured["cmd"][captured["cmd"].index("--thread") + 1] == "4"
 

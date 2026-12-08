@@ -83,3 +83,28 @@ def test_process_sample_uses_dtype_str(tmp_path):
     df = pd.read_csv(manifest, sep="\t", dtype=str)
     assert df["sample_id"].dtype == object
     assert df["run_accession"].dtype == object
+
+
+def test_process_sample_fetches_metadata_once(tmp_path, monkeypatch):
+    import scripts.download_ena_fastq as dl_mod
+
+    r1_src = tmp_path / "r1.fastq.gz"
+    r2_src = tmp_path / "r2.fastq.gz"
+    _write_gzip(r1_src, b"@r1\nACGT\n+\nIIII\n")
+    _write_gzip(r2_src, b"@r2\nTGCA\n+\nIIII\n")
+    calls = 0
+
+    def fake_meta(accession: str) -> dict:
+        nonlocal calls
+        calls += 1
+        return {
+            "urls": ["file://" + str(r1_src), "file://" + str(r2_src)],
+            "md5": [
+                hashlib.md5(r1_src.read_bytes()).hexdigest(),
+                hashlib.md5(r2_src.read_bytes()).hexdigest(),
+            ],
+        }
+
+    monkeypatch.setattr(dl_mod, "ena_metadata", fake_meta)
+    process_sample("YEAST_001", "ERR000001", tmp_path / "out")
+    assert calls == 1
