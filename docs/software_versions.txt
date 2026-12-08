@@ -1,0 +1,16 @@
+# Software Versions Registry
+# Recorded: 2026-12-07 (WSL2 Ubuntu 26.04.1 LTS)
+
+[orchestration: yeast-workflow]
+conda: 26.9.4
+mamba: 2.9.0
+python: 3.11.18
+snakemake: 9.27.2
+graphviz: 14.1.2
+pytest: 9.2.0
+pandas: 2.3.3
+numpy: 2.4.6
+pyyaml: 6.0.3
+matplotlib: 3.11.2
+black: 26.10.1
+pylint: 4.1.5

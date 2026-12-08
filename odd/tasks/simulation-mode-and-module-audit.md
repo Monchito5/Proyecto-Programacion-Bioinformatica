@@ -15,10 +15,10 @@ Test runner: python -m pytest -q tests/unit (in WSL conda env yeast-workflow)
 
 ## Tasks
 
-- [x] **T0** | S1, S3 | route: inline | Bootstrap branch, Engram CLI, skill registry, `.gitattributes`, ODD doc | done (Engram v3.7.2 CLI installed)
-- [ ] **T1** | S4 | route: inline | Set up WSL2 Miniforge, `environments/workflow.yaml`, and `docs/software_versions.txt` | pending
-- [ ] **T2** | S2 | route: inline | Read all docs/code, run baseline checks, write `docs/audit/module_audit.md` | pending
-- [ ] **T3** | S2, S4 | route: inline | Fix packaging, conda envs, config-driven params, and mode skeleton | pending
+- [x] **T0** | S1, S3 | route: inline | Bootstrap branch, Engram CLI, skill registry, `.gitattributes`, ODD doc | 404c527
+- [x] **T1** | S4 | route: inline | Set up WSL2 Miniforge, `environments/workflow.yaml`, and `docs/software_versions.txt` | done (yeast-workflow conda env created)
+- [x] **T2** | S2 | route: inline | Read all docs/code, run baseline checks, write `docs/audit/module_audit.md` | done (baseline lint=1, dry-run=1, pytest=52 passed)
+- [ ] **T3** | S2, S4 | route: inline | Fix packaging, conda envs, config-driven params, and mode skeleton | in_progress
 - [ ] **T4** | S4 | route: inline | Implement `scripts/simulate_reference.py` and unit tests (RED->GREEN) | pending
 - [ ] **T5** | S4 | route: inline | Implement `scripts/simulate_fastq.py` and unit tests (RED->GREEN) | pending
 - [ ] **T6** | S4 | route: inline | Implement `scripts/simulate_population.py` and unit tests (RED->GREEN) | pending
