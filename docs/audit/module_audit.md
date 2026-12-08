@@ -53,6 +53,41 @@ Observed on 2026-12-07 in WSL2 `yeast-workflow` (`snakemake 9.27.2`, `python 3.1
 
 ---
 
+## Post-Fix Verification & Quality Gates (QG-01..QG-13)
+
+**Verification Date:** 2026-12-07  
+**Branch / Verification Environment:** `feature/simulation-mode-audit` in WSL2 Ubuntu 26.04.1 LTS (`~/yeast-run`, Snakemake `9.27.2`, `--cores 4 --resources mem_mb=1500 --use-conda`)  
+**Key Fix Commits (following `d879f4c`):** `404c527`, `647b867`, `4dc3d19`, `ddafd85`, `1d16eee`, `c8b5848`, `375b689`, `96408c9`, `77906ce`, `466d24f`, `1b91f6e`, `4b35397`, `b073865`, `9fb0c6d`, `ac7680c`, `699c857`.
+
+### Module Status Summary (Simulation Mode E2E — All 15 Modules PASS)
+
+| # | Module | Quality Gate | Post-Fix Verdict (Simulation E2E) | Quantitative Evidence Observed in `~/yeast-run` |
+|---:|---|---|---|---|
+| 1 | `prepare_samples` | QG-01 | **PASS** | `manifest.validado` produced; `10` validated strains (`SIM_001..SIM_010`), `layout=PAIRED`, `ploidy=2`. |
+| 2 | `download_fastq` / `simulate_fastq` | QG-02 | **PASS** | `20` gzipped paired FASTQs (`SIM_001..SIM_010`), `10,000` read pairs per sample, equal R1/R2 counts, deterministic MD5/mtime=0. |
+| 3 | `prepare_reference` / `simulate_reference` + `index_reference` | QG-04 | **PASS** | `4` synthetic chromosomes (`chrI..chrIV`), valid `ATG..TAA` ORFs in `.gff3`, `.fai` and 5 BWA index files present. |
+| 4 | `read_qc` | QG-03 | **PASS** | `10` `.fastp.html` and parseable `.fastp.json` reports + `20` non-empty clean FASTQs (`fastp 0.23.4`, underscore CLI flags). |
+| 5 | `alignment` | QG-05 | **PASS** | `10` `.aligned.bam` + `.bai` produced by BWA-MEM (`0.7.18`) + `samtools sort -m 64M` with `@RG SM=SIM_001..SIM_010`. |
+| 6 | `bam_processing` | QG-05 | **PASS** | `sort -n -> fixmate -m -> sort -m 64M -> markdup -> index`; all `10` `.sorted.bam` pass `samtools quickcheck`; `.flagstat.txt` and `.coverage.tsv` non-empty. |
+| 7 | `joint_variant_calling` | QG-06 | **PASS** | `bcftools mpileup -a FORMAT/AD,FORMAT/DP -Ob` + `call -m -v -f GQ` + manifest `--ploidy-file`/`--samples-file` + `index -t`; `variants.raw.vcf.gz` (`300` variants) & `.tbi` verified. |
+| 8 | `filter_variants` | QG-07 | **PASS** | `norm` -> `view -v snps -m2 -M2 -i QUAL>=30` -> `filter --set-GTs . -e "FMT/DP<5 | FMT/GQ<20"` -> `view -i F_MISSING<=0.10`; `298` biallelic SNPs pass all genotype & site invariants; Branch A recall `0.993` (`298/300`), precision `1.000`. |
+| 9 | `annotate_variants` | QG-08 | **PASS** | Synthetic SnpEff DB built (`snpEff 5.4c` / OpenJDK `27`); `variants.annotated.vcf.gz` + `.tbi` + `variant_annotations.tsv` (`716` ANN rows, `13` columns). |
+| 10 | `prepare_published_genotypes` | QG-09 | **PASS** | `2,940` biallelic ACGT SNPs retained in `genotypes.snps.{bed,bim,fam}`; all `60` `CNV_*` markers excluded (`0` remaining in `.bim`). |
+| 11 | `population_qc` | QG-10 | **PASS** | `300` QC samples and `2,938` SNPs retained in `genotypes.qc.{bed,bim,fam}` (`--chr-set 16 no-xy --memory 640`). |
+| 12 | `pca` | QG-10 | **PASS** | LD pruning (`genotypes.qc.pca.ld.prune.in`) + PCA (`10` PCs); `genotypes.qc.pca.eigenvec` IIDs match `.qc.fam` `1:1`. |
+| 13 | `match_samples` | QG-11 | **PASS** | Strict `1:1` matching yields `290` matched samples and `10` documented exclusions (`5` unmapped + `5` NA phenotype); `#FID\tIID` PLINK tables generated. |
+| 14 | `gwas` | QG-12 | **PASS** | `plink2 --glm hide-covar` (`M=2,938` valid ADD tests, `OBS_CT=290`, Bonferroni threshold `1.701838e-05`); all `3` simulated causal SNPs (`SIMSNP_02821` `P=6.234e-15`, `SIMSNP_02343` `P=1.262e-11`, `SIMSNP_02630` `P=2.060e-08`) recovered at GWAS ranks `#1`, `#2`, and `#3`. |
+| 15 | `report_results` | QG-13 | **PASS** | All `6` PNGs valid (`fig1`..`fig6`); `results/report/final_summary.md` includes `MODE: SIMULATION` banner, Bonferroni summary, and Branch A/B truth recovery tables. |
+
+### Workflow & Test Suite Verification
+
+- `python -m pytest -q tests/unit tests/integration`: **82 passed in 14.21s** (`79` unit tests + `3` Snakemake dry-run/mode integration tests, `0` skipped).
+- `snakemake --lint`: **exit code 0** (`Congratulations, your workflow is in a good condition!`).
+- **Idempotency (RF-18):** Second `snakemake --use-conda --cores 4 --resources mem_mb=1500` run in `~/yeast-run` exited `0` with `Nothing to be done (all requested files are present and up to date).`
+- **DAG artifact (RF-16):** Rendered at `docs/dag_simulation.svg` (`83 KB`).
+
+---
+
 ## Real-Mode Open Items (Deferred / Documented)
 
 1. **Real phenotype matrix (`phenoMatrix_35ConditionsNormalizedByYPD.tab.gz`):** The published matrix uses strain/isolate names (wide matrix of 35 conditions), not `phenotype_id` long format; real mode requires downloading, inspecting headers, and extracting the selected trait into `phenotype_id\t<trait>` format as documented in `06_integracion_genotipo_fenotipo.md`.

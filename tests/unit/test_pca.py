@@ -50,7 +50,7 @@ def test_pca_success(tmp_path):
     prefix = tmp_path / "matrix"
     for suf in (".bed", ".bim", ".fam"):
         prefix.with_suffix(suf).write_bytes(b"data")
-    out_prefix = tmp_path / "out" / "pca"
+    out_prefix = tmp_path / "out" / "genotypes.qc.pca"
 
     cmds: list[list[str]] = []
 
@@ -63,6 +63,8 @@ def test_pca_success(tmp_path):
             prune_in.write_text("1\tsnp1\n")
         if "--pca" in cmd:
             assert "vars" not in cmd
+            extract_path = Path(cmd[cmd.index("--extract") + 1])
+            assert extract_path.is_file(), f"missing prune.in: {extract_path}"
             out_eigenvec = Path(cmd[cmd.index("--out") + 1] + ".eigenvec")
             out_eigenval = Path(cmd[cmd.index("--out") + 1] + ".eigenval")
             out_eigenvec.parent.mkdir(parents=True, exist_ok=True)
@@ -74,7 +76,7 @@ def test_pca_success(tmp_path):
             stderr = ""
         return Result()
 
-    code = pca(prefix, out_prefix, chr_set=16, threads=2, memory_mb=512, run_fn=fake_run)
+    code = pca(prefix, out_prefix, chr_set=16, threads=2, run_fn=fake_run)
     assert code == 0
     assert "--chr-set" in cmds[1] and "16" in cmds[1]
-    assert "--memory" in cmds[1] and "512" in cmds[1]
+    assert "--memory" in cmds[1] and "640" in cmds[1]

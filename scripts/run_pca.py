@@ -20,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ld-r2", type=float, default=0.2)
     parser.add_argument("--chr-set", type=int, default=16)
     parser.add_argument("--threads", type=int, default=4)
-    parser.add_argument("--memory", type=int, default=512)
+    parser.add_argument("--memory", type=int, default=640)
     return parser
 
 
@@ -49,7 +49,7 @@ def pca(
     ld_r2: float = 0.2,
     chr_set: int = 16,
     threads: int = 4,
-    memory_mb: int = 512,
+    memory_mb: int = 640,
     run_fn=None,
 ) -> int:
     """Run LD pruning and PCA with PLINK 2 and return exit code."""
@@ -57,7 +57,7 @@ def pca(
         run_fn = subprocess.run
 
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
-    prune_prefix = out_prefix.with_name(out_prefix.name + ".prune")
+    prune_prefix = Path(f"{out_prefix}.ld")
 
     ld_prune_cmd = [
         "plink2",
@@ -76,7 +76,7 @@ def pca(
         "plink2",
         "--bfile", str(bfile_prefix),
         "--chr-set", str(chr_set), "no-xy",
-        "--extract", str(prune_prefix.with_suffix(".prune.in")),
+        "--extract", str(Path(f"{prune_prefix}.prune.in")),
         "--pca", str(pca_components),
         "--threads", str(threads),
         "--memory", str(memory_mb),

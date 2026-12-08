@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-variant-missing", type=float, default=0.10)
     parser.add_argument("--chr-set", type=int, default=16)
     parser.add_argument("--threads", type=int, default=4)
-    parser.add_argument("--memory", type=int, default=512)
+    parser.add_argument("--memory", type=int, default=640)
     return parser
 
 
@@ -47,7 +47,7 @@ def population_qc(
     max_variant_missing: float = 0.10,
     chr_set: int = 16,
     threads: int = 4,
-    memory_mb: int = 512,
+    memory_mb: int = 640,
     run_fn=None,
 ) -> int:
     """Run PLINK 2 MAF and missingness QC and return exit code."""

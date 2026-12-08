@@ -195,12 +195,33 @@ def _simulate_phenotype_and_truth(
     return y, pd.DataFrame(truth_rows)
 
 
+def _load_manifest_entries(manifest: Path | None, n_samples: int) -> list[dict[str, str]]:
+    """Load optional Branch A manifest entries to anchor VCF-compatible sample IDs."""
+    if manifest is None:
+        return []
+    if not manifest.is_file():
+        raise FileNotFoundError(f"Manifest not found: {manifest}")
+    df = pd.read_csv(manifest, sep="\t", dtype=str).fillna("")
+    if "sample_id" not in df.columns:
+        raise ValueError(f"Manifest {manifest} missing required 'sample_id' column")
+    entries: list[dict[str, str]] = []
+    for i, row in enumerate(df.itertuples(index=False)):
+        sid = str(row.sample_id).strip()
+        run_acc = str(getattr(row, "run_accession", "")).strip() or f"ERR_SIM_{i + 1:04d}"
+        ploidy = str(getattr(row, "ploidy", "")).strip() or "2"
+        entries.append({"sample_id": sid, "run_accession": run_acc, "ploidy": ploidy})
+    if len(entries) > n_samples:
+        raise ValueError(f"Manifest sample count ({len(entries)}) exceeds n_samples ({n_samples})")
+    return entries
+
+
 def simulate_population(
     out_prefix: Path,
     out_pheno: Path,
     out_mapping: Path,
     out_truth: Path,
     phenotype_column: str = "stress_growth",
+    manifest: Path | None = None,
     n_samples: int = 300,
     n_variants: int = 3000,
     n_chromosomes: int = 4,
@@ -219,6 +240,12 @@ def simulate_population(
         print("ERROR: invalid sample/variant/causal counts", file=sys.stderr)
         return 2
 
+    try:
+        manifest_entries = _load_manifest_entries(manifest, n_samples)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
     rng = np.random.default_rng(seed)
     geno, subpop = _simulate_balding_nichols_genotypes(
         rng, n_variants, n_samples, n_subpopulations, fst, missing_rate
@@ -228,7 +255,10 @@ def simulate_population(
         rng, geno, subpop, bim_df, cnv_flags, n_causal, heritability, n_subpopulations
     )
 
-    sample_ids = [f"SIMPOP_{i + 1:04d}" for i in range(n_samples)]
+    k = len(manifest_entries)
+    sample_ids = [e["sample_id"] for e in manifest_entries] + [
+        f"SIMPOP_{i + 1:04d}" for i in range(k, n_samples)
+    ]
     fam_lines = [f"{sid} {sid} 0 0 0 -9" for sid in sample_ids]
 
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
@@ -236,9 +266,10 @@ def simulate_population(
     bim_df.to_csv(out_prefix.with_suffix(".bim"), sep="\t", header=False, index=False)
     out_prefix.with_suffix(".fam").write_text("\n".join(fam_lines) + "\n", encoding="utf-8")
 
-    perm = rng.permutation(n_samples)
-    unmapped_idx = set(perm[: min(n_unmapped, n_samples)].tolist())
-    mapped_pool = [int(i) for i in perm[min(n_unmapped, n_samples) :]]
+    eligible_pool = rng.permutation(np.arange(k, n_samples))
+    n_unmapped_eff = min(n_unmapped, len(eligible_pool))
+    unmapped_idx = set(eligible_pool[:n_unmapped_eff].tolist())
+    mapped_pool = [int(i) for i in eligible_pool[n_unmapped_eff:]]
     missing_pheno_idx = set(mapped_pool[: min(n_missing_pheno, len(mapped_pool))])
 
     pheno_rows = []
@@ -247,18 +278,22 @@ def simulate_population(
         pheno_id = f"PH_{pub_id}"
         val_str = "NA" if i in missing_pheno_idx else f"{y[i]:.6f}"
         pheno_rows.append({"phenotype_id": pheno_id, phenotype_column: val_str})
-        if i not in unmapped_idx:
-            mapping_rows.append(
-                {
-                    "canonical_id": f"CAN_{pub_id}",
-                    "ena_sample_accession": f"SAMEA_SIM_{i + 1:04d}",
-                    "run_accession": f"ERR_SIM_{i + 1:04d}",
-                    "phenotype_id": pheno_id,
-                    "published_id": pub_id,
-                    "ploidy": "2",
-                    "ploidy_source": "simulation",
-                }
-            )
+        if i in unmapped_idx:
+            continue
+        is_vcf_sample = i < k
+        mapping_rows.append(
+            {
+                "canonical_id": pub_id if is_vcf_sample else f"CAN_{pub_id}",
+                "ena_sample_accession": f"SAMEA_SIM_{i + 1:04d}",
+                "run_accession": (
+                    manifest_entries[i]["run_accession"] if is_vcf_sample else f"ERR_SIM_{i + 1:04d}"
+                ),
+                "phenotype_id": pheno_id,
+                "published_id": pub_id,
+                "ploidy": manifest_entries[i]["ploidy"] if is_vcf_sample else "2",
+                "ploidy_source": "manifest_simulation" if is_vcf_sample else "simulation",
+            }
+        )
 
     out_pheno.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(pheno_rows).to_csv(out_pheno, sep="\t", index=False)
@@ -280,6 +315,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--out-mapping", required=True, type=Path)
     parser.add_argument("--out-truth", required=True, type=Path)
     parser.add_argument("--phenotype-column", default="stress_growth")
+    parser.add_argument("--manifest", type=Path, default=None)
     parser.add_argument("--n-samples", type=int, default=300)
     parser.add_argument("--n-variants", type=int, default=3000)
     parser.add_argument("--n-chromosomes", type=int, default=4)
@@ -304,6 +340,7 @@ def main() -> int:
         out_mapping=args.out_mapping,
         out_truth=args.out_truth,
         phenotype_column=args.phenotype_column,
+        manifest=args.manifest,
         n_samples=args.n_samples,
         n_variants=args.n_variants,
         n_chromosomes=args.n_chromosomes,
