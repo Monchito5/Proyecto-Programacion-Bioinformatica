@@ -57,7 +57,7 @@ def pca(
         run_fn = subprocess.run
 
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
-    prune_prefix = out_prefix.with_name(out_prefix.name + ".prune")
+    prune_prefix = Path(f"{out_prefix}.ld")
 
     ld_prune_cmd = [
         "plink2",
@@ -76,7 +76,7 @@ def pca(
         "plink2",
         "--bfile", str(bfile_prefix),
         "--chr-set", str(chr_set), "no-xy",
-        "--extract", str(prune_prefix.with_suffix(".prune.in")),
+        "--extract", str(Path(f"{prune_prefix}.prune.in")),
         "--pca", str(pca_components),
         "--threads", str(threads),
         "--memory", str(memory_mb),
