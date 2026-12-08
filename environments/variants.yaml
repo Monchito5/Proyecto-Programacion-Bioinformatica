@@ -1,8 +1,8 @@
 channels:
   - conda-forge
   - bioconda
-  - defaults
 dependencies:
+  - python=3.11
+  - pandas>=2.2
   - bcftools=1.22
-  - htslib
-  - tabix
+  - htslib>=1.20

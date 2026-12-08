@@ -1,7 +1,7 @@
 channels:
   - conda-forge
   - bioconda
-  - defaults
 dependencies:
+  - python=3.11
   - bwa=0.7.18
   - samtools=1.22

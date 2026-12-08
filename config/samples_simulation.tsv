@@ -1,0 +1,11 @@
+sample_id	run_accession	fastq_1	fastq_2	library_layout	platform	ploidy	is_euploid
+SIM_001	SIMRUN001	data/simulated/fastq/SIM_001_R1.fastq.gz	data/simulated/fastq/SIM_001_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_002	SIMRUN002	data/simulated/fastq/SIM_002_R1.fastq.gz	data/simulated/fastq/SIM_002_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_003	SIMRUN003	data/simulated/fastq/SIM_003_R1.fastq.gz	data/simulated/fastq/SIM_003_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_004	SIMRUN004	data/simulated/fastq/SIM_004_R1.fastq.gz	data/simulated/fastq/SIM_004_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_005	SIMRUN005	data/simulated/fastq/SIM_005_R1.fastq.gz	data/simulated/fastq/SIM_005_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_006	SIMRUN006	data/simulated/fastq/SIM_006_R1.fastq.gz	data/simulated/fastq/SIM_006_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_007	SIMRUN007	data/simulated/fastq/SIM_007_R1.fastq.gz	data/simulated/fastq/SIM_007_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_008	SIMRUN008	data/simulated/fastq/SIM_008_R1.fastq.gz	data/simulated/fastq/SIM_008_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_009	SIMRUN009	data/simulated/fastq/SIM_009_R1.fastq.gz	data/simulated/fastq/SIM_009_R2.fastq.gz	PAIRED	ILLUMINA	2	true
+SIM_010	SIMRUN010	data/simulated/fastq/SIM_010_R1.fastq.gz	data/simulated/fastq/SIM_010_R2.fastq.gz	PAIRED	ILLUMINA	2	true

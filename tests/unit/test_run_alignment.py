@@ -80,3 +80,4 @@ def test_read_group_contains_sm_id(tmp_path):
     assert len(rg_parts) == 1
     assert "ID:ERR001" in rg_parts[0]
     assert "PL:ILLUMINA" in rg_parts[0]
+    assert "-m" in cmd_capture[1] and "64M" in cmd_capture[1]
