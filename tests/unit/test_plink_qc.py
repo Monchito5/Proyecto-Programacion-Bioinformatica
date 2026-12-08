@@ -54,7 +54,10 @@ def test_population_qc_success(tmp_path):
     out_prefix = tmp_path / "out" / "qc"
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
 
+    cmds: list[list[str]] = []
+
     def fake_run(cmd, capture_output=True, text=True):
+        cmds.append(cmd)
         out_prefix_parent = Path(cmd[cmd.index("--out") + 1]).parent
         out_prefix_parent.mkdir(parents=True, exist_ok=True)
         for suf in (".bed", ".bim", ".fam"):
@@ -65,11 +68,8 @@ def test_population_qc_success(tmp_path):
             stderr = ""
         return Result()
 
-    import scripts.run_plink_qc as pq_module
-
-    monkeypatch = pytest.MonkeyPatch()
-    monkeypatch.setattr(pq_module.subprocess, "run", fake_run)
-
-    code = population_qc(prefix, out_prefix)
+    code = population_qc(prefix, out_prefix, chr_set=16, threads=2, memory_mb=512, run_fn=fake_run)
     assert code == 0
-    assert (str(out_prefix) + ".bed").__class__ is str
+    assert "--chr-set" in cmds[0] and "16" in cmds[0]
+    assert "--threads" in cmds[0] and "2" in cmds[0]
+    assert "--memory" in cmds[0] and "512" in cmds[0]
