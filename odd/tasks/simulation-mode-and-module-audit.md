@@ -22,9 +22,9 @@ Test runner: python -m pytest -q tests/unit (in WSL conda env yeast-workflow)
 - [x] **T4** | S4 | route: inline | Implement `scripts/simulate_reference.py` and unit tests (RED->GREEN) | ddafd85 (69 unit tests passed)
 - [x] **T5** | S4 | route: inline | Implement `scripts/simulate_fastq.py` and unit tests (RED->GREEN) | 1d16eee (72 unit tests passed)
 - [x] **T6** | S4 | route: inline | Implement `scripts/simulate_population.py` and unit tests (RED->GREEN) | c8b5848 (74 unit tests passed)
-- [x] **T7** | S4 | route: inline | Add `workflow/rules/simulation.smk` and wire simulation/real mode into DAG | done (lint=0, dry-run sim=0 56 jobs, real parses cleanly)
-- [ ] **T8** | S2, S4 | route: inline | Fix Branch A (M4-9), Branch B (M10-14), and Module 15 reporting (RED->GREEN) | in_progress
-- [ ] **T9** | S2, S3, S4 | route: inline | Run pilot & full E2E simulation in WSL2, verify QG-01..QG-13, update docs, close | pending
+- [x] **T7** | S4 | route: inline | Add `workflow/rules/simulation.smk` and wire simulation/real mode into DAG | 375b689 (lint=0, dry-run sim=0 56 jobs, real parses cleanly)
+- [x] **T8** | S2, S4 | route: inline | Fix Branch A (M4-9), Branch B (M10-14), and Module 15 reporting (RED->GREEN) | done (96408c9, 77906ce, T8c; 79 unit tests, lint=0, dry-run=0)
+- [ ] **T9** | S2, S3, S4 | route: inline | Run pilot & full E2E simulation in WSL2, verify QG-01..QG-13, update docs, close | in_progress
 
 ## Log
 
