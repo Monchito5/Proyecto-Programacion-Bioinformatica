@@ -43,7 +43,9 @@ sample_table = pd.read_csv(
 SAMPLES = sample_table.index.tolist() if not sample_table.empty else []
 
 include: "workflow/rules/samples.smk"
-if MODE == "real":
+if MODE == "simulation":
+    include: "workflow/rules/simulation.smk"
+else:
     include: "workflow/rules/fastq.smk"
     include: "workflow/rules/reference.smk"
 include: "workflow/rules/read_qc.smk"
@@ -99,3 +101,11 @@ rule all:
         "results/figures/fig5_qq.png",
         "results/figures/fig6_genotipo_fenotipo.png",
         "results/report/final_summary.md",
+        *(
+            [
+                "data/simulated/truth/branch_a_variants.tsv",
+                "data/simulated/truth/causal_variants.tsv",
+            ]
+            if MODE == "simulation"
+            else []
+        ),

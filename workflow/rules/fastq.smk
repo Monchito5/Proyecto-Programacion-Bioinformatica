@@ -10,7 +10,7 @@ rule download_fastq:
     conda:
         "../../environments/workflow.yaml"
     params:
-        outdir=FASTQ_DIR,
+        outdir=lambda wc, output: str(Path(output.r1).parent),
     shell:
         "python -m scripts.download_ena_fastq {input.manifest} {params.outdir} "
         "--sample {wildcards.sample} > {log} 2>&1"

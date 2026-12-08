@@ -128,7 +128,7 @@ rule gwas:
         "../../environments/plink.yaml"
     params:
         in_prefix=lambda wc, input: str(Path(input.bed).with_suffix("")),
-        out_prefix="results/gwas/gwas",
+        out_prefix=lambda wc, output: str(Path(output.summary).parent / "gwas"),
         pca_covariates=config["population"]["pca_covariates_gwas"],
     shell:
         "python -m scripts.run_gwas {params.in_prefix} {input.pheno} {input.covar} "

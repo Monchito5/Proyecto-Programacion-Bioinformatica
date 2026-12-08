@@ -16,7 +16,7 @@ rule joint_variant_calling:
     conda:
         "../../environments/variants.yaml"
     params:
-        bam_list="results/variants/bam_list.txt",
+        bam_list=lambda wc, output: str(Path(output.vcf).parent / "bam_list.txt"),
         min_mapq=config["variants"]["min_mapq"],
         min_baseq=config["variants"]["min_baseq"],
         min_qual=config["variants"]["min_qual"],
