@@ -1,5 +1,5 @@
 phenotype:
-  source_file: data/phenotypes/pheno_synthetic.tsv
+  source_file: data/phenotypes/phenotype_long.tsv
   source_column: stress_growth
   output_column: stress_growth
   value_type: quantitative

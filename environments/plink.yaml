@@ -1,6 +1,7 @@
 channels:
   - conda-forge
   - bioconda
-  - defaults
 dependencies:
-  - plink2
+  - python=3.11
+  - pandas>=2.2
+  - plink2>=2.00a5
