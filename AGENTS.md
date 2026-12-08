@@ -37,10 +37,12 @@ logs/, benchmarks/, tests/unit/, tests/integration/, tests/data_tiny/, docs/
 - Validar entradas al inicio y fallar con mensaje que incluya archivo, campo y causa.
 
 ## Reglas Git y contribución (reglas_github.md)
-- Rama principal `main` protegida; trabajo en ramas `feature/nombre`, `fix/nombre`.
+- Rama base del repositorio: `master` (rama principal protegida); trabajo en ramas `feature/nombre`, `fix/nombre`.
 - Commits pequeños y lógicos, Conventional Commits: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `perf`, `style`, `chore`.
-- Primer commit: solo infraestructura (README, .gitignore, .gitattributes, LICENSE, CONTRIBUTING, estructura base).
-- Pull Request obligatorio para `main`; revisión de código y pruebas antes del merge.
+- Pull Request obligatorio para `master`; revisión de código y pruebas antes del merge. No hacer `push` ni PR sin autorización explícita del usuario.
+
+## Skill del proyecto
+- `.agents/skills/yeast-pipeline-module/SKILL.md`: estándar obligatorio para auditar o modificar reglas Snakemake, scripts `python -m scripts.<modulo>`, entornos Conda y puertas `QG-01..QG-13`.
 - Nunca subir secretos, .env, datos grandes (FASTQ/BAM/VCF), caches de Conda, `__pycache__`, `.snakemake/`.
 - `.env.example` sin valores reales; CODEOWNERS opcional.
 
@@ -61,15 +63,17 @@ snakemake --lint
 snakemake --list
 snakemake --dry-run --cores 4
 
-# Ejecutar
-snakemake --cores 4 --use-conda --printshellcmds
+# Ejecutar en modo simulación (por defecto; dentro de WSL ~/yeast-run)
+snakemake --cores 4 --resources mem_mb=1500 --use-conda --conda-prefix ~/snakemake-conda --printshellcmds
+
+# Simular modo real
+snakemake --dry-run --cores 4 --config mode=real
 
 # DAG
-snakemake --dag | dot -Tsvg > docs/dag_current.svg
+snakemake --dag | dot -Tsvg > docs/dag_simulation.svg
 
-# Pruebas
-pytest -q tests/unit
-python -m pytest -q tests/unit/test_manifest.py
+# Pruebas unitarias e integración
+python -m pytest -q tests/unit tests/integration
 ```
 
 ## Calidad y pruebas (guía 10)
@@ -87,14 +91,14 @@ python -m pytest -q tests/unit/test_manifest.py
 - Para GWAS SNP-only, separar CNV de SNPs antes de PCA/GWAS.
 - Ausencia de variantes significativas no implica fallo del pipeline.
 
-## Archivos de referencia del proyecto
-- `01_workflow_arquitectura_y_arranque.md` — arquitectura, módulos, config, Snakefile, pruebas.
-- `proyecto_general.md` — objetivo general, cronograma, entregables, criterios de evaluación.
-- `02` a `09_*.md` — guías por etapa (datos, fastp, BWA, variantes, integración, PCA, GWAS, visualización).
-- `10_estandares_ingenieria_requisitos_y_pruebas.md` — estándares, requisitos RF/RNF, QA, estrategia de pruebas.
-- `reglas_codigo.md` — convenciones de código (nota: origen Equipo GRIS/ESP32, adaptar a Python bioinformático).
-- `reglas_github.md` — convenciones de Git, ramas, commits, PR, CI.
-- `Initialize-Project.ps1` — scaffolding PowerShell (solo estructura, no ejecuta bioinformática).
+## Archivos de referencia del proyecto (solo locales en `_local_reference/`, excluidos de Git)
+- `_local_reference/01_workflow_arquitectura_y_arranque.md` — arquitectura, módulos, config, Snakefile, pruebas.
+- `_local_reference/proyecto_general.md` — objetivo general, cronograma, entregables, criterios de evaluación.
+- `_local_reference/02` a `_local_reference/09_*.md` — guías por etapa (datos, fastp, BWA, variantes, integración, PCA, GWAS, visualización).
+- `_local_reference/10_estandares_ingenieria_requisitos_y_pruebas.md` — estándares, requisitos RF/RNF, QA, estrategia de pruebas.
+- `_local_reference/reglas_codigo.md` — convenciones de código (nota: origen Equipo GRIS/ESP32, adaptar a Python bioinformático).
+- `_local_reference/reglas_github.md` — convenciones de Git, ramas, commits, PR, CI.
+- `_local_reference/Initialize-Project.ps1` — scaffolding PowerShell (solo estructura, no ejecuta bioinformática).
 
 ## Qué no hacer
 - No mezclar reglas de Snakemake y procesos Nextflow en una misma ejecución.

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from scripts.plot_results import (
+    _extract_bed_variant_dosage,
     evaluate_branch_a_recovery,
     evaluate_branch_b_recovery,
     generate_report,
@@ -87,15 +88,16 @@ def test_plot_manhattan_and_qq(tmp_path: Path) -> None:
 
 
 def test_plot_genotype_phenotype_from_bed(tmp_path: Path) -> None:
-    prefix = tmp_path / "qc"
+    prefix = tmp_path / "genotypes.qc"
     geno = np.array([[2, 1, 0, 2], [0, 1, 2, 0]], dtype=np.int8)
-    prefix.with_suffix(".bed").write_bytes(encode_plink_bed(geno))
-    prefix.with_suffix(".bim").write_text(
+    Path(f"{prefix}.bed").write_bytes(encode_plink_bed(geno))
+    Path(f"{prefix}.bim").write_text(
         "1\tSNP_TOP\t0\t100\tA\tG\n1\tSNP_2\t0\t200\tC\tT\n", encoding="utf-8"
     )
-    prefix.with_suffix(".fam").write_text(
+    Path(f"{prefix}.fam").write_text(
         "F1 S1 0 0 0 -9\nF2 S2 0 0 0 -9\nF3 S3 0 0 0 -9\nF4 S4 0 0 0 -9\n", encoding="utf-8"
     )
+    assert _extract_bed_variant_dosage(prefix, "SNP_TOP") == {"S1": 2, "S2": 1, "S3": 0, "S4": 2}
     gwas = tmp_path / "gwas.stress_growth.glm.linear"
     pd.DataFrame(
         [

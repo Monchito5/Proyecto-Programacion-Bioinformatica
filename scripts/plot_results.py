@@ -214,9 +214,9 @@ def plot_qq(gwas_path: Path, out_dir: Path) -> None:
 
 def _extract_bed_variant_dosage(bfile_prefix: Path, variant_id: str) -> dict[str, int] | None:
     """Decode PLINK1 .bed dosages (2=hom A1, 1=het, 0=hom A2) for one variant."""
-    bim_path = bfile_prefix.with_suffix(".bim")
-    fam_path = bfile_prefix.with_suffix(".fam")
-    bed_path = bfile_prefix.with_suffix(".bed")
+    bim_path = Path(f"{bfile_prefix}.bim")
+    fam_path = Path(f"{bfile_prefix}.fam")
+    bed_path = Path(f"{bfile_prefix}.bed")
     if not (bim_path.is_file() and fam_path.is_file() and bed_path.is_file()):
         return None
 

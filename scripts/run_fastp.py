@@ -55,11 +55,11 @@ def run_fastp(
         "--out2", str(out_r2),
         "--html", str(out_html),
         "--json", str(out_json),
-        "--qualified-quality-phred", str(qualified_quality_phred),
-        "--length-required", str(length_required),
+        "--qualified_quality_phred", str(qualified_quality_phred),
+        "--length_required", str(length_required),
     ]
     if detect_adapter_for_pe:
-        cmd.append("--detect-adapter-for-pe")
+        cmd.append("--detect_adapter_for_pe")
 
     try:
         result = run_fn(cmd, capture_output=True, text=True)

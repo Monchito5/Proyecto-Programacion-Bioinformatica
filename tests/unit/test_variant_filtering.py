@@ -79,6 +79,10 @@ def test_filter_variants_set_gt_missingness_order_and_index(tmp_path: Path) -> N
     filter_cmd = next(c for c in cmds if c[1] == "filter")
     assert "--set-GTs" in filter_cmd and "." in filter_cmd
     assert "FMT/DP<5 | FMT/GQ<20" in " ".join(filter_cmd)
+    site_cmd = next(c for c in cmds if c[1] == "view" and "-i" in c and "QUAL>=30" in " ".join(c))
+    assert "-v" in site_cmd and "snps" in site_cmd
+    assert "-m2" in site_cmd and "-M2" in site_cmd
+    assert "N_ALLELES" not in " ".join(site_cmd)
     missing_cmd = [c for c in cmds if c[1] == "view" and "-i" in c and "F_MISSING<=0.1" in " ".join(c)]
     assert len(missing_cmd) == 1
 

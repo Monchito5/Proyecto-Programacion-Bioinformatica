@@ -45,7 +45,7 @@ population:
   ld_r2: 0.2
   pca_components: 10
   pca_covariates_gwas: 3
-  plink_memory_mb: 512
+  plink_memory_mb: 640
   chr_set: 16
 
 gwas:

@@ -23,7 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--alpha", type=float, default=0.05)
     parser.add_argument("--chr-set", type=int, default=16)
     parser.add_argument("--threads", type=int, default=4)
-    parser.add_argument("--memory", type=int, default=512)
+    parser.add_argument("--memory", type=int, default=640)
     parser.add_argument("--out-summary", type=Path, default=None)
     parser.add_argument("--out-hits", type=Path, default=None)
     return parser
@@ -106,7 +106,7 @@ def gwas(
     alpha: float = 0.05,
     chr_set: int = 16,
     threads: int = 4,
-    memory_mb: int = 512,
+    memory_mb: int = 640,
     out_summary: Path | None = None,
     out_hits: Path | None = None,
     run_fn=None,
