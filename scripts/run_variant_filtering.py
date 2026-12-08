@@ -92,7 +92,9 @@ def filter_variants(
         code, _ = _run_bcftools(
             [
                 "bcftools", "view",
-                "-i", f'QUAL>={min_qual} && TYPE="snp" && N_ALLELES=2',
+                "-v", "snps",
+                "-m2", "-M2",
+                "-i", f"QUAL>={min_qual}",
                 "-Oz", "-o", str(tmp_site),
                 str(tmp_norm),
             ],

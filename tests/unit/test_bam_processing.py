@@ -104,5 +104,7 @@ def test_process_bam_order_quickcheck_and_single_metrics(tmp_path: Path) -> None
         "coverage",
     ]
     assert "-n" in cmds[0]
+    assert "-m" in cmds[0] and "64M" in cmds[0]
     assert "-n" not in cmds[2]
+    assert "-m" in cmds[2] and "64M" in cmds[2]
     assert "-r" not in cmds[3]

@@ -14,3 +14,27 @@ pyyaml: 6.0.3
 matplotlib: 3.11.2
 black: 26.10.1
 pylint: 4.1.5
+
+[fastp: environments/fastp.yaml]
+fastp: 0.23.4
+
+[alignment: environments/alignment.yaml]
+bwa: 0.7.18-r1243-dirty
+samtools: 1.22.1
+htslib: 1.24
+
+[variants: environments/variants.yaml]
+bcftools: 1.22
+htslib: 1.24
+
+[snpeff: environments/snpeff.yaml]
+snpEff: 5.4c (2026-02-23)
+openjdk: 27.0.1.1-condaforge
+tabix (htslib): 1.25
+
+[plink: environments/plink.yaml]
+plink2: v2.0.0-b.1.4 64-bit (7 Nov 2026)
+
+[report: environments/report.yaml]
+matplotlib: 3.11.2
+scipy: 1.17.1

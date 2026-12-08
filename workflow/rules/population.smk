@@ -12,15 +12,20 @@ rule prepare_published_genotypes:
         "logs/population/prepare_published_genotypes.log",
     threads: 1
     resources:
-        mem_mb=600,
+        mem_mb=760,
     conda:
         "../../environments/plink.yaml"
     params:
         in_prefix=lambda wc, input: str(Path(input.bed).with_suffix("")),
+        out_prefix=lambda wc, output: str(Path(output.bed).with_suffix("")),
         format="bed",
+        chr_set=config["population"]["chr_set"],
+        memory_mb=config["population"]["plink_memory_mb"],
     shell:
         "python -m scripts.prepare_published_genotypes {params.in_prefix} "
-        "--format {params.format} > {log} 2>&1"
+        "--out-prefix {params.out_prefix} --out-report {output.report} "
+        "--format {params.format} --chr-set {params.chr_set} "
+        "--threads {threads} --memory {params.memory_mb} > {log} 2>&1"
 
 
 rule population_qc:
@@ -36,7 +41,7 @@ rule population_qc:
         "logs/population/population_qc.log",
     threads: 4
     resources:
-        mem_mb=600,
+        mem_mb=760,
     conda:
         "../../environments/plink.yaml"
     params:
@@ -45,11 +50,15 @@ rule population_qc:
         min_maf=config["population"]["min_maf"],
         max_sample_missing=config["population"]["max_sample_missing"],
         max_variant_missing=config["population"]["max_variant_missing"],
+        chr_set=config["population"]["chr_set"],
+        memory_mb=config["population"]["plink_memory_mb"],
     shell:
         "python -m scripts.run_plink_qc {params.in_prefix} {params.out_prefix} "
         "--min-maf {params.min_maf} "
         "--max-sample-missing {params.max_sample_missing} "
-        "--max-variant-missing {params.max_variant_missing} > {log} 2>&1"
+        "--max-variant-missing {params.max_variant_missing} "
+        "--chr-set {params.chr_set} --threads {threads} "
+        "--memory {params.memory_mb} > {log} 2>&1"
 
 
 rule pca:
@@ -64,7 +73,7 @@ rule pca:
         "logs/population/pca.log",
     threads: 4
     resources:
-        mem_mb=600,
+        mem_mb=760,
     conda:
         "../../environments/plink.yaml"
     params:
@@ -74,12 +83,16 @@ rule pca:
         ld_window=config["population"]["ld_window"],
         ld_step=config["population"]["ld_step"],
         ld_r2=config["population"]["ld_r2"],
+        chr_set=config["population"]["chr_set"],
+        memory_mb=config["population"]["plink_memory_mb"],
     shell:
         "python -m scripts.run_pca {params.in_prefix} {params.out_prefix} "
         "--pca-components {params.pca_components} "
         "--ld-window {params.ld_window} "
         "--ld-step {params.ld_step} "
-        "--ld-r2 {params.ld_r2} > {log} 2>&1"
+        "--ld-r2 {params.ld_r2} "
+        "--chr-set {params.chr_set} --threads {threads} "
+        "--memory {params.memory_mb} > {log} 2>&1"
 
 
 rule match_samples:
@@ -123,13 +136,20 @@ rule gwas:
         "logs/gwas/gwas.log",
     threads: 4
     resources:
-        mem_mb=600,
+        mem_mb=760,
     conda:
         "../../environments/plink.yaml"
     params:
         in_prefix=lambda wc, input: str(Path(input.bed).with_suffix("")),
         out_prefix=lambda wc, output: str(Path(output.summary).parent / "gwas"),
+        phenotype_column=PHENO_COL,
         pca_covariates=config["population"]["pca_covariates_gwas"],
+        alpha=config["gwas"]["alpha"],
+        chr_set=config["population"]["chr_set"],
+        memory_mb=config["population"]["plink_memory_mb"],
     shell:
         "python -m scripts.run_gwas {params.in_prefix} {input.pheno} {input.covar} "
-        "{params.out_prefix} --pca-covariates {params.pca_covariates} > {log} 2>&1"
+        "{params.out_prefix} --phenotype-column {params.phenotype_column} "
+        "--pca-covariates {params.pca_covariates} --alpha {params.alpha} "
+        "--chr-set {params.chr_set} --threads {threads} --memory {params.memory_mb} "
+        "--out-summary {output.summary} --out-hits {output.hits} > {log} 2>&1"
