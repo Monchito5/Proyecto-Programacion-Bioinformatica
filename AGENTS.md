@@ -37,10 +37,12 @@ logs/, benchmarks/, tests/unit/, tests/integration/, tests/data_tiny/, docs/
 - Validar entradas al inicio y fallar con mensaje que incluya archivo, campo y causa.
 
 ## Reglas Git y contribución (reglas_github.md)
-- Rama principal `main` protegida; trabajo en ramas `feature/nombre`, `fix/nombre`.
+- Rama base del repositorio: `master` (rama principal protegida); trabajo en ramas `feature/nombre`, `fix/nombre`.
 - Commits pequeños y lógicos, Conventional Commits: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `perf`, `style`, `chore`.
-- Primer commit: solo infraestructura (README, .gitignore, .gitattributes, LICENSE, CONTRIBUTING, estructura base).
-- Pull Request obligatorio para `main`; revisión de código y pruebas antes del merge.
+- Pull Request obligatorio para `master`; revisión de código y pruebas antes del merge. No hacer `push` ni PR sin autorización explícita del usuario.
+
+## Skill del proyecto
+- `.agents/skills/yeast-pipeline-module/SKILL.md`: estándar obligatorio para auditar o modificar reglas Snakemake, scripts `python -m scripts.<modulo>`, entornos Conda y puertas `QG-01..QG-13`.
 - Nunca subir secretos, .env, datos grandes (FASTQ/BAM/VCF), caches de Conda, `__pycache__`, `.snakemake/`.
 - `.env.example` sin valores reales; CODEOWNERS opcional.
 
@@ -61,15 +63,17 @@ snakemake --lint
 snakemake --list
 snakemake --dry-run --cores 4
 
-# Ejecutar
-snakemake --cores 4 --use-conda --printshellcmds
+# Ejecutar en modo simulación (por defecto; dentro de WSL ~/yeast-run)
+snakemake --cores 4 --resources mem_mb=1500 --use-conda --conda-prefix ~/snakemake-conda --printshellcmds
+
+# Simular modo real
+snakemake --dry-run --cores 4 --config mode=real
 
 # DAG
-snakemake --dag | dot -Tsvg > docs/dag_current.svg
+snakemake --dag | dot -Tsvg > docs/dag_simulation.svg
 
-# Pruebas
-pytest -q tests/unit
-python -m pytest -q tests/unit/test_manifest.py
+# Pruebas unitarias e integración
+python -m pytest -q tests/unit tests/integration
 ```
 
 ## Calidad y pruebas (guía 10)

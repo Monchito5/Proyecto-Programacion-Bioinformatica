@@ -23,11 +23,12 @@ Test runner: python -m pytest -q tests/unit (in WSL conda env yeast-workflow)
 - [x] **T5** | S4 | route: inline | Implement `scripts/simulate_fastq.py` and unit tests (RED->GREEN) | 1d16eee (72 unit tests passed)
 - [x] **T6** | S4 | route: inline | Implement `scripts/simulate_population.py` and unit tests (RED->GREEN) | c8b5848 (74 unit tests passed)
 - [x] **T7** | S4 | route: inline | Add `workflow/rules/simulation.smk` and wire simulation/real mode into DAG | 375b689 (lint=0, dry-run sim=0 56 jobs, real parses cleanly)
-- [x] **T8** | S2, S4 | route: inline | Fix Branch A (M4-9), Branch B (M10-14), and Module 15 reporting (RED->GREEN) | done (96408c9, 77906ce, T8c; 79 unit tests, lint=0, dry-run=0)
-- [ ] **T9** | S2, S3, S4 | route: inline | Run pilot & full E2E simulation in WSL2, verify QG-01..QG-13, update docs, close | in_progress
+- [x] **T8** | S2, S4 | route: inline | Fix Branch A (M4-9), Branch B (M10-14), and Module 15 reporting (RED->GREEN) | 96408c9, 77906ce, 466d24f (79 unit tests, lint=0, dry-run=0)
+- [x] **T9** | S2, S3, S4 | route: inline | Run pilot & full E2E simulation in WSL2, verify QG-01..QG-13, update docs, close | b073865, 9fb0c6d, ac7680c, 699c857, 7759c7f (82/82 tests, lint=0, QG-01..QG-13 PASS)
 
 ## Log
 
 - **L1 (2026-12-07)**: "Inicializa el proyecto con las skills correspondientes de acuerdo a buenas prácticas de desarrollo de software, lee todos los archivos de acuerdo a la documentación inicial, estructura del proyecto, auditar cada módulo y que cumpla con su objetivo particular. Utiliza engram para la memoria persistente y ODD para continuar desarrollando. Así como también tienes permitido acceder a wsl2 ubuntu para los pasos que lo requieran, en el caso particular de descarga de archivos fastq, favor de crear modalidad de simulación del pipeline para generar sintéticos y probar con esos.@[plugin:gentle-ai-engram]."
 - **L2 (2026-12-07)**: Created `odd/tasks/simulation-mode-and-module-audit.md` with 10 tasks (T0–T9). Strategy: `ask-on-risk`. All tasks routed inline due to sequential dependencies.
 - **L3 (2026-12-07)**: "Cambio de agente, continúa con el trabajo desde donde lo dejaste."
+- **L4 (2026-12-07)**: Completed full 15-module offline simulation E2E run in WSL2 (`~/yeast-run`) after fixing SnpEff OpenJDK 21 / codon table config (`b073865`), PLINK 2 minimum `--memory 640` (`9fb0c6d`), BCFtools `-v snps -m2 -M2` (`ac7680c`), and dotted PLINK prefix handling in `run_pca.py` and `plot_results.py` (`699c857`). Verified idempotency (`Nothing to be done`), rendered `docs/dag_simulation.svg`, confirmed QG-01..QG-13 PASS (Branch A precision `1.000` / recall `0.993`; Branch B causal SNPs recovered at ranks `#1..#3` with `P <= 2.060e-08`), passed `pytest -q tests/unit tests/integration` (`82 passed in 14.21s`) and `snakemake --lint` (`exit 0`), and documented tool versions, audit results, and usage in `docs/software_versions.txt`, `docs/audit/module_audit.md`, `README.md`, and `AGENTS.md`.
