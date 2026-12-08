@@ -76,13 +76,13 @@ def test_prepare_published_genotypes_separates_cnv_and_writes_report(tmp_path: P
         return type("Res", (), {"returncode": 0, "stdout": "", "stderr": ""})()
 
     code = prepare_published_genotypes(
-        in_prefix, out_prefix, report, fmt="bed", chr_set=16, threads=2, memory_mb=512, run_fn=fake_run
+        in_prefix, out_prefix, report, fmt="bed", chr_set=16, threads=2, run_fn=fake_run
     )
     assert code == 0
     assert len(cmds) == 1
     assert "--snps-only" in cmds[0] and "just-acgt" in cmds[0]
     assert "--chr-set" in cmds[0] and "16" in cmds[0]
-    assert "--memory" in cmds[0] and "512" in cmds[0]
+    assert "--memory" in cmds[0] and "640" in cmds[0]
     rep = report.read_text(encoding="utf-8")
     assert "snp_acgt_markers\t2" in rep
     assert "non_acgt_cnv_markers\t1" in rep

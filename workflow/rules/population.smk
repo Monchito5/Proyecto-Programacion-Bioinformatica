@@ -12,7 +12,7 @@ rule prepare_published_genotypes:
         "logs/population/prepare_published_genotypes.log",
     threads: 1
     resources:
-        mem_mb=600,
+        mem_mb=760,
     conda:
         "../../environments/plink.yaml"
     params:
@@ -41,7 +41,7 @@ rule population_qc:
         "logs/population/population_qc.log",
     threads: 4
     resources:
-        mem_mb=600,
+        mem_mb=760,
     conda:
         "../../environments/plink.yaml"
     params:
@@ -73,7 +73,7 @@ rule pca:
         "logs/population/pca.log",
     threads: 4
     resources:
-        mem_mb=600,
+        mem_mb=760,
     conda:
         "../../environments/plink.yaml"
     params:
@@ -136,7 +136,7 @@ rule gwas:
         "logs/gwas/gwas.log",
     threads: 4
     resources:
-        mem_mb=600,
+        mem_mb=760,
     conda:
         "../../environments/plink.yaml"
     params:

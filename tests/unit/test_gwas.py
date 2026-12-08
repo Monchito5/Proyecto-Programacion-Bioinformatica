@@ -75,7 +75,6 @@ def test_gwas_flags_bonferroni_summary_and_hits(tmp_path: Path) -> None:
         alpha=0.05,
         chr_set=16,
         threads=2,
-        memory_mb=512,
         out_summary=summary_out,
         out_hits=hits_out,
         run_fn=fake_run,
@@ -88,7 +87,7 @@ def test_gwas_flags_bonferroni_summary_and_hits(tmp_path: Path) -> None:
     assert "--pheno-name" in cmd and "stress_growth" in cmd
     assert "--covar-variance-standardize" in cmd
     assert "--chr-set" in cmd and "16" in cmd
-    assert "--memory" in cmd and "512" in cmd
+    assert "--memory" in cmd and "640" in cmd
 
     summary = pd.read_csv(summary_out, sep="\t", dtype=str)
     assert int(summary.loc[0, "n_valid_tests"]) == 2

@@ -20,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ld-r2", type=float, default=0.2)
     parser.add_argument("--chr-set", type=int, default=16)
     parser.add_argument("--threads", type=int, default=4)
-    parser.add_argument("--memory", type=int, default=512)
+    parser.add_argument("--memory", type=int, default=640)
     return parser
 
 
@@ -49,7 +49,7 @@ def pca(
     ld_r2: float = 0.2,
     chr_set: int = 16,
     threads: int = 4,
-    memory_mb: int = 512,
+    memory_mb: int = 640,
     run_fn=None,
 ) -> int:
     """Run LD pruning and PCA with PLINK 2 and return exit code."""

@@ -68,8 +68,8 @@ def test_population_qc_success(tmp_path):
             stderr = ""
         return Result()
 
-    code = population_qc(prefix, out_prefix, chr_set=16, threads=2, memory_mb=512, run_fn=fake_run)
+    code = population_qc(prefix, out_prefix, chr_set=16, threads=2, run_fn=fake_run)
     assert code == 0
     assert "--chr-set" in cmds[0] and "16" in cmds[0]
     assert "--threads" in cmds[0] and "2" in cmds[0]
-    assert "--memory" in cmds[0] and "512" in cmds[0]
+    assert "--memory" in cmds[0] and "640" in cmds[0]

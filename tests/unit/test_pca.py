@@ -74,7 +74,7 @@ def test_pca_success(tmp_path):
             stderr = ""
         return Result()
 
-    code = pca(prefix, out_prefix, chr_set=16, threads=2, memory_mb=512, run_fn=fake_run)
+    code = pca(prefix, out_prefix, chr_set=16, threads=2, run_fn=fake_run)
     assert code == 0
     assert "--chr-set" in cmds[1] and "16" in cmds[1]
-    assert "--memory" in cmds[1] and "512" in cmds[1]
+    assert "--memory" in cmds[1] and "640" in cmds[1]
