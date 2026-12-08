@@ -17,9 +17,9 @@ Test runner: python -m pytest -q tests/unit (in WSL conda env yeast-workflow)
 
 - [x] **T0** | S1, S3 | route: inline | Bootstrap branch, Engram CLI, skill registry, `.gitattributes`, ODD doc | 404c527
 - [x] **T1** | S4 | route: inline | Set up WSL2 Miniforge, `environments/workflow.yaml`, and `docs/software_versions.txt` | done (yeast-workflow conda env created)
-- [x] **T2** | S2 | route: inline | Read all docs/code, run baseline checks, write `docs/audit/module_audit.md` | done (baseline lint=1, dry-run=1, pytest=52 passed)
-- [ ] **T3** | S2, S4 | route: inline | Fix packaging, conda envs, config-driven params, and mode skeleton | in_progress
-- [ ] **T4** | S4 | route: inline | Implement `scripts/simulate_reference.py` and unit tests (RED->GREEN) | pending
+- [x] **T2** | S2 | route: inline | Read all docs/code, run baseline checks, write `docs/audit/module_audit.md` | 647b867 (baseline lint=1, dry-run=1, pytest=52 passed)
+- [x] **T3** | S2, S4 | route: inline | Fix packaging, conda envs, config-driven params, and mode skeleton | done (66 unit tests passed)
+- [ ] **T4** | S4 | route: inline | Implement `scripts/simulate_reference.py` and unit tests (RED->GREEN) | in_progress
 - [ ] **T5** | S4 | route: inline | Implement `scripts/simulate_fastq.py` and unit tests (RED->GREEN) | pending
 - [ ] **T6** | S4 | route: inline | Implement `scripts/simulate_population.py` and unit tests (RED->GREEN) | pending
 - [ ] **T7** | S4 | route: inline | Add `workflow/rules/simulation.smk` and wire simulation/real mode into DAG | pending
@@ -30,3 +30,4 @@ Test runner: python -m pytest -q tests/unit (in WSL conda env yeast-workflow)
 
 - **L1 (2026-12-07)**: "Inicializa el proyecto con las skills correspondientes de acuerdo a buenas prácticas de desarrollo de software, lee todos los archivos de acuerdo a la documentación inicial, estructura del proyecto, auditar cada módulo y que cumpla con su objetivo particular. Utiliza engram para la memoria persistente y ODD para continuar desarrollando. Así como también tienes permitido acceder a wsl2 ubuntu para los pasos que lo requieran, en el caso particular de descarga de archivos fastq, favor de crear modalidad de simulación del pipeline para generar sintéticos y probar con esos.@[plugin:gentle-ai-engram]."
 - **L2 (2026-12-07)**: Created `odd/tasks/simulation-mode-and-module-audit.md` with 10 tasks (T0–T9). Strategy: `ask-on-risk`. All tasks routed inline due to sequential dependencies.
+- **L3 (2026-12-07)**: "Cambio de agente, continúa con el trabajo desde donde lo dejaste."

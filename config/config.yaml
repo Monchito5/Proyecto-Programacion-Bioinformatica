@@ -1,3 +1,5 @@
+mode: simulation
+
 project:
   name: fastq-to-gwas
   reference_assembly: GCF_000146045.2
@@ -12,6 +14,10 @@ samples:
 reference:
   fasta: data/reference/s288c.fa
   gff3: data/reference/s288c.gff3
+  fasta_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.fna.gz
+  gff3_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/146/045/GCF_000146045.2_R64/GCF_000146045.2_R64_genomic.gff.gz
+  expected_md5_fasta: 88c38b957b721dfc50e6c4df03b6242e
+  expected_md5_gff3: 1fddbd976c4ce61e8a36a3908d46c25d
 
 fastp:
   qualified_quality_phred: 20
@@ -26,15 +32,51 @@ variants:
   min_qual: 30
   max_missing: 0.10
 
+annotation:
+  snpeff_genome: Saccharomyces_cerevisiae
+
 population:
   plink_prefix: data/published_variants/1011GWASMatrix
   min_maf: 0.05
   max_sample_missing: 0.10
   max_variant_missing: 0.10
+  ld_window: 50
+  ld_step: 5
+  ld_r2: 0.2
   pca_components: 10
   pca_covariates_gwas: 3
+  plink_memory_mb: 512
+  chr_set: 16
 
 gwas:
   phenotype_column: stress_growth
   alpha: 0.05
   method: plink2_glm_linear_with_pcs
+
+simulation:
+  seed: 20261207
+  manifest: config/samples_simulation.tsv
+  snpeff_genome: sim_genome
+  reference:
+    n_chromosomes: 4
+    chromosome_length: 50000
+    genes_per_chromosome: 8
+  reads:
+    read_length: 150
+    coverage: 15
+    fragment_mean: 350
+    fragment_sd: 40
+    error_rate: 0.002
+    adapter: AGATCGGAAGAGC
+    n_variant_sites: 300
+  population:
+    n_samples: 300
+    n_variants: 3000
+    n_subpopulations: 3
+    fst: 0.1
+    n_causal: 3
+    heritability: 0.5
+    missing_rate: 0.01
+    cnv_fraction: 0.02
+    n_unmapped: 5
+    n_missing_pheno: 5

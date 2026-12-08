@@ -1,69 +1,93 @@
 rule prepare_published_genotypes:
+    input:
+        bed=f"{GENO_PREFIX}.bed",
+        bim=f"{GENO_PREFIX}.bim",
+        fam=f"{GENO_PREFIX}.fam",
     output:
-        bed="data/published_variants/1011GWASMatrix.bed",
-        bim="data/published_variants/1011GWASMatrix.bim",
-        fam="data/published_variants/1011GWASMatrix.fam",
+        bed="results/population/genotypes.snps.bed",
+        bim="results/population/genotypes.snps.bim",
+        fam="results/population/genotypes.snps.fam",
+        report="results/population/published_genotypes_validation.tsv",
     log:
-        "logs/population/prepare_published_genotypes.log"
+        "logs/population/prepare_published_genotypes.log",
     threads: 1
+    resources:
+        mem_mb=600,
     conda:
         "../../environments/plink.yaml"
     params:
-        prefix="data/published_variants/1011GWASMatrix",
+        in_prefix=lambda wc, input: str(Path(input.bed).with_suffix("")),
         format="bed",
     shell:
-        "python scripts/prepare_published_genotypes.py {params.prefix} --format {params.format} > {log} 2>&1"
+        "python -m scripts.prepare_published_genotypes {params.in_prefix} "
+        "--format {params.format} > {log} 2>&1"
+
 
 rule population_qc:
     input:
-        bed="data/published_variants/1011GWASMatrix.bed",
-        bim="data/published_variants/1011GWASMatrix.bim",
-        fam="data/published_variants/1011GWASMatrix.fam",
+        bed="results/population/genotypes.snps.bed",
+        bim="results/population/genotypes.snps.bim",
+        fam="results/population/genotypes.snps.fam",
     output:
-        bed="results/population/1011GWASMatrix.qc.bed",
-        bim="results/population/1011GWASMatrix.qc.bim",
-        fam="results/population/1011GWASMatrix.qc.fam",
+        bed="results/population/genotypes.qc.bed",
+        bim="results/population/genotypes.qc.bim",
+        fam="results/population/genotypes.qc.fam",
     log:
-        "logs/population/population_qc.log"
+        "logs/population/population_qc.log",
     threads: 4
+    resources:
+        mem_mb=600,
     conda:
         "../../environments/plink.yaml"
     params:
-        min_maf="{config[population][min_maf]}",
-        max_sample_missing="{config[population][max_sample_missing]}",
-        max_variant_missing="{config[population][max_variant_missing]}",
+        in_prefix=lambda wc, input: str(Path(input.bed).with_suffix("")),
+        out_prefix=lambda wc, output: str(Path(output.bed).with_suffix("")),
+        min_maf=config["population"]["min_maf"],
+        max_sample_missing=config["population"]["max_sample_missing"],
+        max_variant_missing=config["population"]["max_variant_missing"],
     shell:
-        "python scripts/run_plink_qc.py data/published_variants/1011GWASMatrix results/population/1011GWASMatrix.qc "
-        "--min-maf {params.min_maf} --max-sample-missing {params.max_sample_missing} --max-variant-missing {params.max_variant_missing} > {log} 2>&1"
+        "python -m scripts.run_plink_qc {params.in_prefix} {params.out_prefix} "
+        "--min-maf {params.min_maf} "
+        "--max-sample-missing {params.max_sample_missing} "
+        "--max-variant-missing {params.max_variant_missing} > {log} 2>&1"
+
 
 rule pca:
     input:
-        bed="results/population/1011GWASMatrix.qc.bed",
-        bim="results/population/1011GWASMatrix.qc.bim",
-        fam="results/population/1011GWASMatrix.qc.fam",
+        bed="results/population/genotypes.qc.bed",
+        bim="results/population/genotypes.qc.bim",
+        fam="results/population/genotypes.qc.fam",
     output:
-        eigenvec="results/population/1011GWASMatrix.qc.eigenvec",
-        eigenval="results/population/1011GWASMatrix.qc.eigenval",
+        eigenvec="results/population/genotypes.qc.pca.eigenvec",
+        eigenval="results/population/genotypes.qc.pca.eigenval",
     log:
-        "logs/population/pca.log"
+        "logs/population/pca.log",
     threads: 4
+    resources:
+        mem_mb=600,
     conda:
         "../../environments/plink.yaml"
     params:
-        pca_components="{config[population][pca_components]}",
-        ld_window="50",
-        ld_step="5",
-        ld_r2="0.2",
+        in_prefix=lambda wc, input: str(Path(input.bed).with_suffix("")),
+        out_prefix=lambda wc, output: str(Path(output.eigenvec).with_suffix("")),
+        pca_components=config["population"]["pca_components"],
+        ld_window=config["population"]["ld_window"],
+        ld_step=config["population"]["ld_step"],
+        ld_r2=config["population"]["ld_r2"],
     shell:
-        "python scripts/run_pca.py results/population/1011GWASMatrix.qc results/population/1011GWASMatrix.qc.pca "
-        "--pca-components {params.pca_components} --ld-window {params.ld_window} --ld-step {params.ld_step} --ld-r2 {params.ld_r2} > {log} 2>&1"
+        "python -m scripts.run_pca {params.in_prefix} {params.out_prefix} "
+        "--pca-components {params.pca_components} "
+        "--ld-window {params.ld_window} "
+        "--ld-step {params.ld_step} "
+        "--ld-r2 {params.ld_r2} > {log} 2>&1"
+
 
 rule match_samples:
     input:
-        mapping="config/sample_id_mapping.tsv",
-        genotypes="results/population/1011GWASMatrix.qc.fam",
-        phenotypes="data/phenotypes/phenoMatrix_35ConditionsNormalizedByYPD.tab.gz",
-        pcs="results/population/1011GWASMatrix.qc.pca.eigenvec",
+        mapping=MAPPING,
+        genotypes="results/population/genotypes.qc.fam",
+        phenotypes=PHENO_FILE,
+        pcs="results/population/genotypes.qc.pca.eigenvec",
     output:
         matched="results/matching/matched_samples.tsv",
         excluded="results/matching/excluded_samples.tsv",
@@ -71,32 +95,41 @@ rule match_samples:
         covariates_plink="results/matching/covariates.plink.tsv",
         report="results/matching/sample_matching_report.tsv",
     log:
-        "logs/matching/match_samples.log"
+        "logs/matching/match_samples.log",
     threads: 1
     conda:
         "../../environments/workflow.yaml"
     params:
-        phenotype_column="{config[gwas][phenotype_column]}",
+        phenotype_column=PHENO_COL,
     shell:
-        "python scripts/match_samples.py {input.mapping} {input.genotypes} {input.phenotypes} {input.pcs} "
-        "{params.phenotype_column} {output.matched} {output.excluded} {output.phenotypes_plink} {output.covariates_plink} {output.report} > {log} 2>&1"
+        "python -m scripts.match_samples {input.mapping} {input.genotypes} "
+        "{input.phenotypes} {input.pcs} {params.phenotype_column} "
+        "{output.matched} {output.excluded} {output.phenotypes_plink} "
+        "{output.covariates_plink} {output.report} > {log} 2>&1"
+
 
 rule gwas:
     input:
-        bed="results/population/1011GWASMatrix.qc.bed",
-        bim="results/population/1011GWASMatrix.qc.bim",
-        fam="results/population/1011GWASMatrix.qc.fam",
+        bed="results/population/genotypes.qc.bed",
+        bim="results/population/genotypes.qc.bim",
+        fam="results/population/genotypes.qc.fam",
         pheno="results/matching/phenotypes.plink.tsv",
         covar="results/matching/covariates.plink.tsv",
     output:
-        glm="results/gwas/{config[gwas][phenotype_column]}.glm.linear",
+        glm=f"results/gwas/gwas.{PHENO_COL}.glm.linear",
+        summary="results/gwas/gwas_summary.tsv",
+        hits="results/gwas/significant_hits.tsv",
     log:
-        "logs/gwas/gwas.log"
+        "logs/gwas/gwas.log",
     threads: 4
+    resources:
+        mem_mb=600,
     conda:
         "../../environments/plink.yaml"
     params:
-        pca_covariates="{config[population][pca_covariates_gwas]}",
+        in_prefix=lambda wc, input: str(Path(input.bed).with_suffix("")),
+        out_prefix="results/gwas/gwas",
+        pca_covariates=config["population"]["pca_covariates_gwas"],
     shell:
-        "python scripts/run_gwas.py results/population/1011GWASMatrix.qc {input.pheno} {input.covar} results/gwas/{config[gwas][phenotype_column]} "
-        "--pca-covariates {params.pca_covariates} > {log} 2>&1"
+        "python -m scripts.run_gwas {params.in_prefix} {input.pheno} {input.covar} "
+        "{params.out_prefix} --pca-covariates {params.pca_covariates} > {log} 2>&1"
