@@ -15,5 +15,5 @@ rule prepare_reference:
         outdir=lambda wc, output: str(Path(output.fasta).parent),
     shell:
         "python -m scripts.download_reference {params.fasta_url} {params.gff3_url} "
-        "{params.outdir} --expected-md5-fasta {params.expected_md5_fasta} "
+        "{params.outdir} --no-index --expected-md5-fasta {params.expected_md5_fasta} "
         "--expected-md5-gff3 {params.expected_md5_gff3} > {log} 2>&1"

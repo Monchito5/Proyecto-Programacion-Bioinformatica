@@ -15,4 +15,5 @@ rule bam_processing:
         "../../environments/alignment.yaml"
     shell:
         "python -m scripts.run_bam_processing {input.bam} {wildcards.sample} "
-        "{output.bam} {output.bai} {output.flagstat} {output.coverage} > {log} 2>&1"
+        "{output.bam} {output.bai} {output.flagstat} {output.coverage} "
+        "--threads {threads} > {log} 2>&1"
