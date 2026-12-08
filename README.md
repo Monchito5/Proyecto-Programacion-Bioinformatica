@@ -8,7 +8,7 @@ Pipeline bioinformático automatizado en Snakemake 9 para procesar lecturas pair
 - **Miniforge / Mamba** instalado dentro de Linux/WSL2 (`environments/workflow.yaml`).
 - **Modo `simulation` (por defecto):** 100 % offline; genera genoma sintético (`chrI..chrIV`), base local de SnpEff, lecturas FASTQ paired-end y matriz poblacional PLINK1/fenotipos con variantes causales conocidas.
 - **Modo `real` (`--config mode=real`):** requiere conectividad o datos descargados de ENA (`ERP014555`), referencia `GCF_000146045.2`, base SnpEff compatible con contigs RefSeq y matriz publicada del portal *1002 Yeast Genomes*.
-- Consultar la documentación técnica en `docs/` (`01` a `10_*.md` y `docs/audit/module_audit.md`) antes de ejecutar.
+- Consultar [module_audit.md](docs/audit/module_audit.md) y [software_versions.txt](docs/software_versions.txt) antes de ejecutar.
 
 ## Preparación en Linux / WSL2
 
