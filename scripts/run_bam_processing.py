@@ -65,9 +65,9 @@ def process_bam(
 
     try:
         steps = [
-            (["samtools", "sort", "-n", "-@", str(threads), "-o", str(tmp_qname), str(input_bam)], "sort_qname"),
+            (["samtools", "sort", "-n", "-m", "64M", "-@", str(threads), "-o", str(tmp_qname), str(input_bam)], "sort_qname"),
             (["samtools", "fixmate", "-m", str(tmp_qname), str(tmp_fixmate)], "fixmate"),
-            (["samtools", "sort", "-@", str(threads), "-o", str(tmp_coord), str(tmp_fixmate)], "sort_coord"),
+            (["samtools", "sort", "-m", "64M", "-@", str(threads), "-o", str(tmp_coord), str(tmp_fixmate)], "sort_coord"),
             (["samtools", "markdup", "-@", str(threads), str(tmp_coord), str(out_bam)], "markdup"),
             (["samtools", "index", "-@", str(threads), str(out_bam), str(out_bai)], "index"),
             (["samtools", "quickcheck", str(out_bam)], "quickcheck"),

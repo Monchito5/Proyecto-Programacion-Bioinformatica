@@ -69,6 +69,7 @@ def run_bwa_mem(
         sort = run_fn(
             [
                 "samtools", "sort",
+                "-m", "64M",
                 "-o", str(out_bam),
                 "-O", "BAM",
                 "-@", str(threads),
