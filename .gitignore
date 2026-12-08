@@ -1,13 +1,23 @@
+# Referencias locales de construcción (solo repositorio local)
+_local_reference/
+
 # Datos grandes y resultados reproducibles (no versionar)
 data/raw/
 data/reference/
 data/metadata/
+data/phenotypes/*.tab.gz
+data/phenotypes/*.tsv
+data/phenotypes/*.gz
 data/published_variants/*.bed
 data/published_variants/*.bim
 data/published_variants/*.fam
 data/published_variants/*.pgen
 data/published_variants/*.pvar
 data/published_variants/*.psam
+data/published_variants/*.gz
+data/published_variants/*.vcf*
+data/published_variants/*.gvcf*
+data/published_variants/*.log
 results/
 logs/
 benchmarks/
@@ -16,6 +26,13 @@ benchmarks/
 .venv/
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
 .atl/
 data/simulated/
 *.py[cod]
@@ -23,9 +40,26 @@ data/simulated/
 Thumbs.db
 .env
 
-# Archivos bioinformáticos grandes sueltos
+# Archivos bioinformáticos, binarios y temporales pesados
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.fa
+*.fna
+*.fasta
+*.gff
+*.gff3
+*.gtf
+*.bwt
+*.amb
+*.ann
+*.pac
+*.sa
 *.bam
 *.bam.bai
+*.cram
+*.crai
 *.sam
 *.vcf
 *.vcf.gz
@@ -34,5 +68,17 @@ Thumbs.db
 *.bcf.csi
 *.fai
 *.gzi
+*.bed
+*.bim
+*.fam
+*.pgen
+*.pvar
+*.psam
+*.bin
+snpEffectPredictor.bin
 *.tar.gz
 *.zip
+*.log
+*.part
+*.tmp
+*.bak

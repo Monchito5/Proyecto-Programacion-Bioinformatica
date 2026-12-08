@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procesamiento de BAM: sort, fixmate, markdup, index y métricas con SAMtools."""
+"""BAM processing: sort -n, fixmate, coordinate sort, markdup, index, quickcheck, metrics."""
 
 from __future__ import annotations
 
@@ -10,30 +10,30 @@ from pathlib import Path
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build CLI argument parser."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input_bam", help="BAM de entrada (alineado, sin ordenar)")
-    parser.add_argument("sample_id", help="Identificador canónico de la muestra")
-    parser.add_argument("out_bam", help="BAM ordenado y procesado de salida")
-    parser.add_argument("out_bai", help="Índice BAM de salida (.bai)")
-    parser.add_argument("out_flagstat", help="Archivo de métricas flagstat")
-    parser.add_argument("out_coverage", help="Archivo de cobertura por cromosoma")
+    parser.add_argument("input_bam", help="Input aligned BAM")
+    parser.add_argument("sample_id", help="Canonical sample identifier")
+    parser.add_argument("out_bam", help="Output processed coordinate-sorted BAM")
+    parser.add_argument("out_bai", help="Output BAM index (.bai)")
+    parser.add_argument("out_flagstat", help="Output samtools flagstat text file")
+    parser.add_argument("out_coverage", help="Output samtools coverage TSV file")
+    parser.add_argument("--threads", type=int, default=4)
     return parser
 
 
-def run_samtools(cmd: list[str], step: str, run_fn=None) -> int:
-    """Ejecuta un comando de samtools y retorna su código de salida."""
-    if run_fn is None:
-        run_fn = subprocess.run
+def _run_samtools(cmd: list[str], step: str, run_fn):
+    """Run a samtools subcommand and return (returncode, result)."""
     try:
         result = run_fn(cmd, capture_output=True, text=True)
     except FileNotFoundError as exc:
-        print(f"ERROR: samtools no encontrado en PATH ({step}): {exc}", file=sys.stderr)
-        return 127
+        print(f"ERROR: samtools not found in PATH ({step}): {exc}", file=sys.stderr)
+        return 127, None
     if result.returncode != 0:
-        print(f"ERROR: samtools {step} falló", file=sys.stderr)
+        print(f"ERROR: samtools {step} failed", file=sys.stderr)
         print(result.stderr, file=sys.stderr)
-        return result.returncode
-    return 0
+        return result.returncode, result
+    return 0, result
 
 
 def process_bam(
@@ -43,69 +43,59 @@ def process_bam(
     out_bai: Path,
     out_flagstat: Path,
     out_coverage: Path,
+    threads: int = 4,
     run_fn=None,
 ) -> int:
-    """Ejecuta la cadena de procesamiento BAM y retorna el código de salida."""
+    """Execute sort -n -> fixmate -> sort -> markdup -> index -> quickcheck -> metrics."""
     if run_fn is None:
         run_fn = subprocess.run
 
+    if not input_bam.is_file():
+        print(f"ERROR: input BAM not found: {input_bam}", file=sys.stderr)
+        return 2
+
     out_bam.parent.mkdir(parents=True, exist_ok=True)
+    out_flagstat.parent.mkdir(parents=True, exist_ok=True)
+    out_coverage.parent.mkdir(parents=True, exist_ok=True)
 
-    out_sorted = out_bam.with_suffix(".sorted.bam")
-    out_fixmate = out_bam.with_suffix(".fixmate.bam")
-    out_markdup = out_bam.with_suffix(".markdup.bam")
+    stem = out_bam.with_suffix("")
+    tmp_qname = Path(f"{stem}.qname.tmp.bam")
+    tmp_fixmate = Path(f"{stem}.fixmate.tmp.bam")
+    tmp_coord = Path(f"{stem}.coord.tmp.bam")
 
-    steps = [
-        (["samtools", "sort", "-o", str(out_sorted), str(input_bam)], "sort"),
-        (
-            ["samtools", "fixmate", "-m", str(out_sorted), str(out_fixmate)],
-            "fixmate",
-        ),
-        (
-            ["samtools", "markdup", "-r", str(out_fixmate), str(out_markdup)],
-            "markdup",
-        ),
-    ]
+    try:
+        steps = [
+            (["samtools", "sort", "-n", "-m", "64M", "-@", str(threads), "-o", str(tmp_qname), str(input_bam)], "sort_qname"),
+            (["samtools", "fixmate", "-m", str(tmp_qname), str(tmp_fixmate)], "fixmate"),
+            (["samtools", "sort", "-m", "64M", "-@", str(threads), "-o", str(tmp_coord), str(tmp_fixmate)], "sort_coord"),
+            (["samtools", "markdup", "-@", str(threads), str(tmp_coord), str(out_bam)], "markdup"),
+            (["samtools", "index", "-@", str(threads), str(out_bam), str(out_bai)], "index"),
+            (["samtools", "quickcheck", str(out_bam)], "quickcheck"),
+        ]
+        for cmd, step in steps:
+            code, _ = _run_samtools(cmd, step, run_fn)
+            if code != 0:
+                return code
 
-    for cmd, step in steps:
-        code = run_samtools(cmd, step, run_fn)
+        code, flag_res = _run_samtools(["samtools", "flagstat", str(out_bam)], "flagstat", run_fn)
         if code != 0:
             return code
+        out_flagstat.write_text(flag_res.stdout, encoding="utf-8")
 
-    out_markdup.replace(out_bam)
+        code, cov_res = _run_samtools(["samtools", "coverage", str(out_bam)], "coverage", run_fn)
+        if code != 0:
+            return code
+        out_coverage.write_text(cov_res.stdout, encoding="utf-8")
+    finally:
+        for tmp in (tmp_qname, tmp_fixmate, tmp_coord):
+            tmp.unlink(missing_ok=True)
 
-    code = run_samtools(
-        ["samtools", "index", str(out_bam), str(out_bai)], "index", run_fn
-    )
-    if code != 0:
-        return code
-
-    flagstat_cmd = ["samtools", "flagstat", str(out_bam)]
-    code = run_samtools(flagstat_cmd, "flagstat", run_fn)
-    if code != 0:
-        return code
-    Path(out_flagstat).write_text(
-        run_fn(flagstat_cmd, capture_output=True, text=True).stdout,
-        encoding="utf-8",
-    )
-
-    coverage_cmd = ["samtools", "coverage", str(out_bam)]
-    code = run_samtools(coverage_cmd, "coverage", run_fn)
-    if code != 0:
-        return code
-    Path(out_coverage).write_text(
-        run_fn(coverage_cmd, capture_output=True, text=True).stdout,
-        encoding="utf-8",
-    )
-
-    for tmp in (out_sorted, out_fixmate, out_markdup):
-        tmp.unlink(missing_ok=True)
-
-    print(f"OK: BAM procesado para {sample_id}")
+    print(f"OK: BAM processed for {sample_id}")
     return 0
 
 
 def main() -> int:
+    """CLI entrypoint."""
     args = build_parser().parse_args()
     return process_bam(
         Path(args.input_bam),
@@ -114,6 +104,7 @@ def main() -> int:
         Path(args.out_bai),
         Path(args.out_flagstat),
         Path(args.out_coverage),
+        threads=args.threads,
     )
 
 

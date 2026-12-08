@@ -20,6 +20,11 @@ rule annotate_variants:
         "../../environments/snpeff.yaml"
     params:
         genome_name=SNPEFF_GENOME,
+        extra_args=(
+            f"--config {SNPEFF_CONFIG} --data-dir $(realpath {SNPEFF_DATA_DIR})"
+            if MODE == "simulation"
+            else ""
+        ),
     shell:
         "python -m scripts.run_snpeff {input.vcf} {params.genome_name} "
-        "{output.vcf} {output.ann} > {log} 2>&1"
+        "{output.vcf} {output.ann} {params.extra_args} > {log} 2>&1"

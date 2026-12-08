@@ -23,5 +23,5 @@ rule joint_variant_calling:
     shell:
         "printf '%s\\n' {input.bams} > {params.bam_list} && "
         "python -m scripts.run_variant_calling {input.reference} {params.bam_list} {output.vcf} "
-        "--min-mapq {params.min_mapq} --min-baseq {params.min_baseq} "
-        "--min-qual {params.min_qual} > {log} 2>&1"
+        "--manifest {input.manifest} --min-mapq {params.min_mapq} "
+        "--min-baseq {params.min_baseq} --min-qual {params.min_qual} > {log} 2>&1"
