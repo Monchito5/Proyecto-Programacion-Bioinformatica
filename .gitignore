@@ -16,6 +16,8 @@ benchmarks/
 .venv/
 __pycache__/
 .pytest_cache/
+.atl/
+data/simulated/
 *.py[cod]
 .DS_Store
 Thumbs.db

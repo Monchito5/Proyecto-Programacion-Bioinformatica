@@ -1,0 +1,32 @@
+Objective: Initialize project skills, Engram persistent memory, and ODD workflow; audit all 15 bioinformatics pipeline modules; and implement a fully offline simulation mode with synthetic data generators and end-to-end WSL2 validation.
+Branch: feature/simulation-mode-audit | Delivery strategy: ask-on-risk
+Test runner: python -m pytest -q tests/unit (in WSL conda env yeast-workflow)
+
+## Specs
+
+- **S1** (Project skills initialization): "Inicializa el proyecto con las skills correspondientes de acuerdo a buenas prácticas de desarrollo de software"
+  - Assumption (from plan): Refresh `.atl/skill-registry.md` via `gentle-ai skill-registry refresh`, ignore `.atl/` in `.gitignore`, and author `.agents/skills/yeast-pipeline-module/SKILL.md` following `skill-creator`.
+- **S2** (Documentation reading & 15-module audit): "lee todos los archivos de acuerdo a la documentación inicial, estructura del proyecto, auditar cada módulo y que cumpla con su objetivo particular"
+  - Assumption (from plan): Read `01`–`10_*.md`, `proyecto_general.md`, `reglas_codigo.md`, `reglas_github.md`, rules, scripts, and tests; produce `docs/audit/module_audit.md` covering modules 1–15, RF/RNF/QG gates; fix all identified defects across Branch A, Branch B, and reporting.
+- **S3** (Engram & ODD workflow): "Utiliza engram para la memoria persistente y ODD para continuar desarrollando"
+  - Assumption (from plan): Install `engram` CLI via `go install`, resolve project key, persist decisions/discoveries/bugfixes and mirror this document under topic `odd/simulation-mode-and-module-audit/tasks`, and write a session summary on close.
+- **S4** (Offline simulation mode & WSL2 verification): "Así como también tienes permitido acceder a wsl2 ubuntu para los pasos que lo requieran, en el caso particular de descarga de archivos fastq, favor de crear modalidad de simulación del pipeline para generar sintéticos y probar con esos."
+  - Assumption (from plan): Add `mode: simulation` (`simulation | real`, default `simulation`) in `config/config.yaml`; implement deterministic Python+NumPy simulators (`simulate_reference.py`, `simulate_fastq.py`, `simulate_population.py`); wire `workflow/rules/simulation.smk`; pass unit tests, `snakemake --lint`, dry-run in both modes, and full E2E execution in WSL2 Ubuntu (`~/yeast-run`) with idempotent rerun and QG-01..QG-13 verification.
+
+## Tasks
+
+- [x] **T0** | S1, S3 | route: inline | Bootstrap branch, Engram CLI, skill registry, `.gitattributes`, ODD doc | done (Engram v3.7.2 CLI installed)
+- [ ] **T1** | S4 | route: inline | Set up WSL2 Miniforge, `environments/workflow.yaml`, and `docs/software_versions.txt` | pending
+- [ ] **T2** | S2 | route: inline | Read all docs/code, run baseline checks, write `docs/audit/module_audit.md` | pending
+- [ ] **T3** | S2, S4 | route: inline | Fix packaging, conda envs, config-driven params, and mode skeleton | pending
+- [ ] **T4** | S4 | route: inline | Implement `scripts/simulate_reference.py` and unit tests (RED->GREEN) | pending
+- [ ] **T5** | S4 | route: inline | Implement `scripts/simulate_fastq.py` and unit tests (RED->GREEN) | pending
+- [ ] **T6** | S4 | route: inline | Implement `scripts/simulate_population.py` and unit tests (RED->GREEN) | pending
+- [ ] **T7** | S4 | route: inline | Add `workflow/rules/simulation.smk` and wire simulation/real mode into DAG | pending
+- [ ] **T8** | S2, S4 | route: inline | Fix Branch A (M4-9), Branch B (M10-14), and Module 15 reporting (RED->GREEN) | pending
+- [ ] **T9** | S2, S3, S4 | route: inline | Run pilot & full E2E simulation in WSL2, verify QG-01..QG-13, update docs, close | pending
+
+## Log
+
+- **L1 (2026-12-07)**: "Inicializa el proyecto con las skills correspondientes de acuerdo a buenas prácticas de desarrollo de software, lee todos los archivos de acuerdo a la documentación inicial, estructura del proyecto, auditar cada módulo y que cumpla con su objetivo particular. Utiliza engram para la memoria persistente y ODD para continuar desarrollando. Así como también tienes permitido acceder a wsl2 ubuntu para los pasos que lo requieran, en el caso particular de descarga de archivos fastq, favor de crear modalidad de simulación del pipeline para generar sintéticos y probar con esos.@[plugin:gentle-ai-engram]."
+- **L2 (2026-12-07)**: Created `odd/tasks/simulation-mode-and-module-audit.md` with 10 tasks (T0–T9). Strategy: `ask-on-risk`. All tasks routed inline due to sequential dependencies.
